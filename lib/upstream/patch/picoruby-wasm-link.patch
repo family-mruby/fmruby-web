@@ -1,0 +1,23 @@
+diff --git a/mrbgems/picoruby-wasm/mrbgem.rake b/mrbgems/picoruby-wasm/mrbgem.rake
+index 07614f81..fa35c7a3 100644
+--- a/mrbgems/picoruby-wasm/mrbgem.rake
++++ b/mrbgems/picoruby-wasm/mrbgem.rake
+@@ -103,14 +103,16 @@ MRuby::Gem::Specification.new('picoruby-wasm') do |spec|
+       --no-entry \
+       --compress-debug-sections \
+       #{t.prerequisites.first} \
++      #{build.linker.flags.join(' ')} \
+       -o #{t.name}
+     CMD
+ 
+     output_wasm = Pathname(output_js).sub_ext('.wasm')
+     output_wasm_map = Pathname(output_wasm).sub_ext('.wasm.map')
+ 
+-    # Skip npm dist copy for test builds
+-    unless is_test_build
++    # Skip npm dist copy for test builds (fmruby-web: and unless asked for,
++    # so a build leaves the checkout as it was)
++    unless is_test_build || !ENV['PICORB_WASM_NPM_DIST']
+       if ENV['PICORB_DEBUG']
+         dist_dir = File.join(dir, 'npm', 'picoruby', 'debug')
+       else

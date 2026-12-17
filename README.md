@@ -1,0 +1,87 @@
+# fmruby-web
+
+An environment that runs Ruby apps in the browser alone, on PicoRuby.
+
+The VM is PicoRuby.wasm (the mruby VM), with gems that bring it closer to
+CRuby (Struct, Set, Regexp from mruby-regexp, strftime, zlib, and the Prism
+syntax tree under the names of CRuby's prism gem). An app's Ruby runs in a
+Web Worker behind a Service Worker, so the page's `fetch` reaches the app as
+requests do a server; the app's files stay in a folder of the user's PC.
+No server is needed: the site is static files.
+
+The first app is the RPG editor of
+[family-mruby-apps](https://github.com/family-mruby/family-mruby-apps)
+(`tools/rpg_editor`): the same Ruby that runs on CRuby, with its page as it
+is. It is part of [Family mruby](https://github.com/family-mruby/family-mruby).
+
+[日本語](README.ja.md)
+
+## Trial
+
+A trial of work in progress: https://family-mruby.github.io/fmruby-web/
+
+- **Play**: an RPG made with the editor, sent to the browser build of Family
+  mruby (the studio) and started there. Any browser.
+- **RPG editor**: open a game in a folder of your PC, edit it and try it in
+  the browser. Desktop Chromium (Chrome, Edge) only: it needs the File
+  System Access API.
+- **studio**: a development build of the browser build of Family mruby.
+
+The trial's studio keeps its files in the same storage as the official
+studio (`/studio/` of the same site): do not open both at once.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `picoruby/` | PicoRuby (a submodule; `rake setup` takes the parts this build reads) |
+| `lib/upstream/patch/` | our diffs on PicoRuby, applied by `rake setup` |
+| `lib/gems/` | our gems: `picoruby-cruby-compat`, `picoruby-zlib`, `picoruby-prism-ast`, `picoruby-png-filter` |
+| `build_config/` | the host mruby and picoruby.wasm, with the same gems |
+| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the trial's play and entry pages |
+| `test/` | the gems on CRuby and on mruby, the editor's checks on mruby, the sites in headless Chromium |
+| `doc/` | the plan and the reports of each step (Japanese) |
+
+## Building
+
+Needs Ruby 3.x with rake, git, [Emscripten](https://emscripten.org/) (emsdk)
+for the wasm build, Node.js and a Chromium for the browser tests, and a
+checkout of family-mruby-apps for the editor (`EDITOR_DIR=`, by default
+`family-mruby-apps` beside this checkout).
+
+```
+git clone https://github.com/family-mruby/fmruby-web.git
+cd fmruby-web
+rake setup                        # the PicoRuby submodules and our diffs
+source /path/to/emsdk/emsdk_env.sh
+rake build                        # build/host (mruby) and build/wasm (picoruby.wasm)
+rake test                         # the gems on CRuby and mruby, the editor's checks on mruby
+```
+
+The editor in the browser:
+
+```
+rake site                         # build/site/rpg_editor: static files
+rake serve                        # the same on http://localhost:8791/, with the helper
+                                  # for what lies outside the page (STUDIO_DIST= a studio)
+```
+
+Publishing:
+
+```
+rake publish:build                # build/publish: studio/, rpg_editor/, play/
+                                  # (FMRB_CORE_DIR= the fmruby-core whose studio is built,
+                                  #  or STUDIO_DIST= one already built)
+rake pages                        # build/pages: the above, the entry page and the licences,
+                                  # committed as the branch gh-pages (not pushed); its studio
+                                  # is marked as a development build (FMRB_WEB_DEV=0: not)
+rake serve:pages                  # build/pages on http://localhost:8793/fmruby-web/
+```
+
+Browser tests: `CHROME=<a Chromium or its headless shell> STUDIO_DIST=<a studio> rake test:browser`.
+
+## License
+
+MIT (see [LICENSE](LICENSE)). The sites carry the licences of what they are
+made of in `licenses/` (PicoRuby, mruby, Prism, mbed TLS, zlib, Emscripten's
+runtime and others: `web/licenses.rb` counts them from the build).

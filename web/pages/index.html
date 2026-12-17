@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>fmruby-web (trial)</title>
+<link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<main>
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">fmruby-web 試し版</span><span lang="en">fmruby-web (trial)</span></h1>
+  <p class="muted">
+    <span lang="ja">PicoRuby で、ブラウザだけで動く Ruby の環境</span>
+    <span lang="en">Ruby apps that run in the browser alone, on PicoRuby</span>
+  </p>
+  <p class="note">
+    <span lang="ja">開発中の試し版です。予告なく変わったり、消えたりします。</span>
+    <span lang="en">A trial of work in progress: it may change or go away without notice.</span>
+  </p>
+
+  <div class="cards">
+    <a class="card" href="play/">
+      <b><span lang="ja">遊ぶ</span><span lang="en">Play</span></b><br>
+      <span lang="ja">RPG エディタで作った RPG を、ブラウザ版の Family mruby (studio) に送って遊ぶ。どのブラウザでも</span>
+      <span lang="en">Send an RPG made with the RPG editor to the browser build of Family mruby (the studio) and play it. Any browser</span>
+    </a>
+    <a class="card" href="rpg_editor/">
+      <b><span lang="ja">RPG エディタ</span><span lang="en">RPG editor</span></b><br>
+      <span lang="ja">PC のフォルダのゲームを開いて直し、ブラウザで試す。Chromium のデスクトップ版 (Chrome・Edge) だけ</span>
+      <span lang="en">Open a game in a folder of your PC, edit it and try it in the browser. Desktop Chromium (Chrome, Edge) only</span>
+    </a>
+    <a class="card" href="studio/">
+      <b>studio</b><br>
+      <span lang="ja">Family mruby のブラウザ版 (開発版)</span>
+      <span lang="en">The browser build of Family mruby (a development build)</span>
+    </a>
+  </div>
+
+  <h2><span lang="ja">保存されるもの</span><span lang="en">What is kept</span></h2>
+  <p>
+    <span lang="ja">この studio は、公式の studio (<a href="../studio/">/studio/</a>) と同じ保存域 (/home・入れたアプリ・設定) を使います。
+      両方を同時に開かないでください。</span>
+    <span lang="en">This studio keeps its files in the same place as the official studio (<a href="../studio/">/studio/</a>):
+      /home, the apps installed, the settings. Do not open both at once.</span>
+  </p>
+
+  <h2><span lang="ja">ソース</span><span lang="en">Source</span></h2>
+  <p>
+    <a href="https://github.com/family-mruby/fmruby-web">github.com/family-mruby/fmruby-web</a> (MIT) ·
+    <a href="licenses/"><span lang="ja">ライセンス</span><span lang="en">licenses</span></a>
+  </p>
+</main>
+</body>
+</html>

@@ -1,0 +1,57 @@
+diff --git a/mrbgems/picoruby-wasm/mrbgem.rake b/mrbgems/picoruby-wasm/mrbgem.rake
+index 07614f81..3020f96b 100644
+--- a/mrbgems/picoruby-wasm/mrbgem.rake
++++ b/mrbgems/picoruby-wasm/mrbgem.rake
+@@ -6,6 +6,9 @@ MRuby::Gem::Specification.new('picoruby-wasm') do |spec|
+   spec.add_conflict 'picoruby-mrubyc'
+   spec.add_conflict 'picoruby-regexp'
+   spec.add_conflict 'picoruby-regexp_light'
++  # fmruby-web: Regexp is mruby-regexp (\A, \z, $1, named captures, scan as
++  # CRuby has them), not the JS RegExp wrapper this gem used to compile in
++  spec.add_dependency 'mruby-regexp', gemdir: "#{MRUBY_ROOT}/mrbgems/picoruby-mruby/lib/mruby/mrbgems/mruby-regexp"
+ 
+   spec.add_dependency 'mruby-compiler'
+   spec.add_dependency 'mruby-task'
+diff --git a/mrbgems/picoruby-wasm/src/mruby/wasm.c b/mrbgems/picoruby-wasm/src/mruby/wasm.c
+index f85b2288..bb6ccd66 100644
+--- a/mrbgems/picoruby-wasm/src/mruby/wasm.c
++++ b/mrbgems/picoruby-wasm/src/mruby/wasm.c
+@@ -26,7 +26,6 @@ extern void mrb_wasm_debugger_init(mrb_state *mrb);
+ #endif
+ extern void mrb_ble_init(mrb_state *mrb);
+ extern void mrb_web_serial_init(mrb_state *mrb);
+-extern void mrb_regexp_init(mrb_state *mrb);
+ 
+ extern mrb_state *global_mrb; /* defined in mruby-compiler (ccontext.c) */
+ mrb_value main_task = {0};
+@@ -176,7 +175,6 @@ picorb_init(void)
+ #endif
+   mrb_ble_init(global_mrb);
+   mrb_web_serial_init(global_mrb);
+-  mrb_regexp_init(global_mrb);
+ 
+   const uint8_t *script = (const uint8_t *)"Task.current.suspend";
+   size_t size = strlen((const char *)script);
+@@ -382,7 +380,6 @@ mrb_picoruby_wasm_gem_init(mrb_state* mrb)
+   mrb_websocket_init(mrb);
+   mrb_ble_init(mrb);
+   mrb_web_serial_init(mrb);
+-  mrb_regexp_init(mrb);
+ }
+ 
+ void
+diff --git a/mrbgems/picoruby-wasm/src/regexp.c b/mrbgems/picoruby-wasm/src/regexp.c
+deleted file mode 100644
+index 70bcc1cf..00000000
+--- a/mrbgems/picoruby-wasm/src/regexp.c
++++ /dev/null
+@@ -1,9 +0,0 @@
+-#if defined(PICORB_VM_MRUBY)
+-
+-#include "mruby/regexp.c"
+-
+-#elif defined(PICORB_VM_MRUBYC)
+-
+-#error "mrubyc does not support JavaScript integration."
+-
+-#endif

@@ -1,0 +1,10 @@
+# The editor checks that fail on mruby for a known reason, one per line:
+#   reason | the start of the check's text (60 characters are compared)
+# A check listed here that passes is reported; one failing that is not
+# listed fails rake test:editor.
+harness: passes when run alone (W0); state left by an earlier step of this run | an opening line and a credits line too wide are found (4), the game's own are not
+web_try: waits for the page on another thread (ConditionVariable); rebuilt in W5 | a run writes every file of the engine and the game as they are (422:  files), removes the stale one () and launches the game by its path ()
+web_try: waits for the page on another thread (ConditionVariable); rebuilt in W5 | again with nothing changed:  sent,  not (422); a lost file and one of another size sent again ()
+web_try: waits for the page on another thread (ConditionVariable); rebuilt in W5 | with the page open, the game is stopped by its pid () and opened again without booting the page (422, reloaded )
+web_try: waits for the page on another thread (ConditionVariable); rebuilt in W5 | the page counts as open while it asks (); its answers need no editor header (), other changes do (403)
+separate process: the test starts mksave.rb with Open3.popen3 (the harness runs ruby in the VM only through capture*) | a save asked at Lv 30 is made at the table's top (nil, top 20) and says so ()
