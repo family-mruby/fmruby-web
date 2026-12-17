@@ -1,6 +1,6 @@
 # PicoRuby で、ブラウザだけで完結する環境
 
-> 状態: 進行中 | 更新: 2026-12-17 | PicoRuby.wasm で、CRuby で書いた道具の中身をブラウザだけで動かす環境を作る。最初の実物は RPG エディタ。W0〜W6 済 (手元も `rake serve` のブラウザ版 + 手伝い役、焼く 0.4 秒)。残りは studio の受け口をリリースに乗せることと github.io への公開
+> 状態: 進行中 | 更新: 2026-12-17 | W0〜W7 済。試し版を https://family-mruby.github.io/fmruby-web/ に公開 (遊ぶページ・エディタ・開発版の studio)。残りは本物のブラウザでの目視 (Firefox・Safari・音・ポップアップ) と、リリースでストアに載せること
 
 ## 目的
 
@@ -224,6 +224,13 @@ W3c (canvas の拡張)・W4 (Funicular への書き直し) は 2026-12-16 に段
 - 試し版の studio は、版の番号 (3.5.3) は変えずに、ページと版の表示に「開発版 (develop のコミット)」の印を付ける
 - 段: W7a (fmruby-web を公開できる形に整え、遊ぶページ・入口・Pages に置く道具) → W7b (core の受け口のマージと開発版の印、
   studio を作って Pages に置く)
+
+## W7 で決まったこと (2026-12-17、report/w7a.md・w7b.md)
+
+- 公開は family-mruby/fmruby-web (MIT)。main は 1 コミットから始めた (それまでの履歴は手元のパスを含むので公開しない)
+- 試し版の木は `rake pages` で gh-pages に 1 コミットで入れる。公開物は手元の木と全ファイルが同じバイト (165 件) で確かめた
+- 試し版の studio は fmruby-core develop から `FMRB_WEB_DEV=1` で作り、題と About に「開発版 (develop のコミット)」を出す。版の番号は変えない
+- wasm からビルドした PC のパスを除いた (`-ffile-prefix-map`、mrbc を相対パスで呼ぶ)。ネイティブ版 (.deb) は未対応
 
 ## 未確定事項
 
