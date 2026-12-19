@@ -739,21 +739,28 @@ end
 
 # ---- Rack: a config.ru in the browser ----------------------------------------
 #
-# rack (and erb, which it requires) come from rubygems.org at the versions
+# rack, webrick, sinatra and what they need come from rubygems.org (and
+# un.rb with a few more of Ruby's lib from Ruby's source) at the versions
 # pinned in web/gems.json (web/gems.rb; build/gems/). A Rack app's site is
-# web/rack_site.rb's: the app's directory, rack, and the page web/rack/index.html.
+# web/rack_site.rb's: the app's directory, its gems, and the page
+# web/rack/index.html. A program serving with WEBrick (Sinatra's classic
+# form, `ruby -run -e httpd`, a WEBrick script) is given as RUN=.
 #
 #   rake rack:site APP=dir    build/site/rack/NAME (NAME: the directory's name)
+#                             GEMS=sinatra,rackup  the gems it needs (rack by default)
+#                             RUN="app.rb"         run as `ruby app.rb` instead of config.ru
 #   rake rack:serve APP=dir   the same on http://localhost:8794/ (PORT=)
-#   rake test:rack            test/rack's examples on CRuby (rack's MockRequest)
-#                             and the host mruby (FmrbWeb::RackApp): the same answers
+#   rake test:rack            test/rack's examples on CRuby (rack's MockRequest, or the
+#                             program as a real server over TCP) and the host mruby
+#                             (FmrbWeb::RackApp, FmrbWeb::Program): the same answers
 #   rake test:rack_web        the same three ways, the third in the browser's Worker (CHROME=)
 RACK_CASES = File.join(ROOT, "test", "rack", "cases.json")
-RACK_GEMS = %w[rack erb].freeze
+# what test/rack's examples use, with what they need (web/gems.json needs)
+RACK_GEMS = %w[rack erb webrick ruby sinatra rackup].freeze
 
 def rack_gem_libs
   require_relative "web/gems"
-  RACK_GEMS.map { |g| File.join(FmrbGems.dir(g), "lib") }
+  FmrbGems.closure(RACK_GEMS).map { |g| File.join(FmrbGems.dir(g), "lib") }
 rescue FmrbGems::Error => e
   abort "rack: #{e.message}"
 end
@@ -761,7 +768,10 @@ end
 def rack_site(app_dir)
   app_dir = File.expand_path(app_dir)
   out = File.join(BUILD_DIR, "site", "rack", File.basename(app_dir))
-  sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), app_dir, out
+  opts = []
+  opts += ["--gems", ENV["GEMS"]] if ENV["GEMS"]
+  opts += ["--", *ENV["RUN"].split] if ENV["RUN"]
+  sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), app_dir, out, *opts
   out
 end
 
@@ -791,13 +801,13 @@ end
 namespace :rack do
   desc "Build a Rack app's site into build/site/rack/NAME (APP= its directory, with config.ru)"
   task :site do
-    abort "rack:site: APP= a directory with config.ru (test/rack/form ...)" unless ENV["APP"]
+    abort "rack:site: APP= a directory with config.ru or a program (RUN=) (test/rack/form ...)" unless ENV["APP"]
     rack_site(ENV["APP"])
   end
 
   desc "A Rack app's site on http://localhost:8794/ (APP=, PORT=)"
   task :serve do
-    abort "rack:serve: APP= a directory with config.ru (test/rack/form ...)" unless ENV["APP"]
+    abort "rack:serve: APP= a directory with config.ru or a program (RUN=) (test/rack/form ...)" unless ENV["APP"]
     out = rack_site(ENV["APP"])
     sh RbConfig.ruby, File.join(ROOT, "web", "serve.rb"), out, ENV["PORT"] || "8794", "/"
   end
@@ -822,8 +832,15 @@ namespace :test do
     pub = File.join(work, "pub")
     rm_rf work
     mkdir_p pub
-    apps = JSON.parse(File.read(RACK_CASES))["cases"].map { |c| c["app"] }.uniq
-    apps.each { |a| sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), File.join(ROOT, "test", "rack", a), File.join(pub, a) }
+    spec = JSON.parse(File.read(RACK_CASES))
+    apps = spec["cases"].map { |c| c["app"] }.uniq
+    apps.each do |a|
+      how = (spec["apps"] || {})[a] || {}
+      opts = []
+      opts += ["--gems", how["gems"].join(",")] if how["gems"]
+      opts += ["--", *how["ruby"].map { |x| x.gsub("%PORT%", "8000") }] if how["ruby"]
+      sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), File.join(ROOT, "test", "rack", a), File.join(pub, a), *opts
+    end
     out = IO.popen(["node", File.join(ROOT, "test", "browser", "rack.mjs"), pub, RACK_CASES], &:read)
     res = out.lines.find { |l| l.start_with?("RESULT ") } or abort "test:rack_web: no result\n#{out}"
     r = JSON.parse(res.delete_prefix("RESULT "))
@@ -836,6 +853,21 @@ namespace :test do
     bad << "the form's page: #{pg['form'].to_json}" unless pg["form"]["title"] == "Form"
     bad << "the form sent from its page: #{pg['form_sent'].inspect}" unless pg["form_sent"].to_s.include?("name: \u3042 Ruby")
     bad << "the static page: #{pg['static'].to_json}" unless pg["static"]["css"].to_i.positive? && pg["static"]["img"] == 2
+    bad << "the WEBrick page: #{pg['webrick'].to_json}" unless pg["webrick"]["title"] == "WEBrick" && pg["webrick"]["css"].to_i.positive?
+    bad << "the Sinatra page: #{pg['sinatra_base'].to_json}" unless pg["sinatra_base"]["title"] == "Greeter"
+    bad << "Sinatra's classic page: #{pg['sinatra_classic'].to_json}" unless pg["sinatra_classic"]["text"] == "Hello world!"
+    # a redirect followed in the frame lands in the site, where the app sent it
+    { "webrick" => ["/webrick/app/hello", "Hello, redirect!"], "httpd" => ["/httpd/app/docs/", "Index of /docs/"],
+      "sinatra_base" => ["/sinatra_base/app/hi/redirected", "Hi redirected"] }.each do |a, (path, text)|
+      got = pg["#{a}_redirect"] || {}
+      bad << "#{a}: the frame followed the redirect to #{got.to_json}" unless got["path"] == path && got["text"].to_s.include?(text)
+    end
+    r["follow"].each do |f|
+      next if f["status"] == 200 && f["redirected"] && f["path"].start_with?("/#{f['app']}/app/")
+
+      bad << "case #{f['i']} (#{f['app']}): a redirect followed by fetch: #{f.to_json}"
+    end
+    puts "  redirects followed: #{r['follow'].map { |f| "#{f['app']} -> #{f['path']}" }.join(', ')}"
     bad.each { |m| puts "test:rack_web: #{m}" }
     abort "test:rack_web: #{bad.size} wrong" unless bad.empty?
     puts "test:rack_web: ok (#{web.size} requests, the same status, headers and bytes on CRuby, mruby and in the browser)"

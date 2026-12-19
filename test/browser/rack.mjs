@@ -50,7 +50,10 @@ ws.addEventListener("message", (ev) => {
   const m = JSON.parse(ev.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === "Runtime.consoleAPICalled") logs.push(m.params.args.map((a) => a.value).join(" "));
-  if (m.method === "Runtime.exceptionThrown") logs.push("EXC " + JSON.stringify(m.params.exceptionDetails).slice(0, 300));
+  if (m.method === "Runtime.exceptionThrown") {
+    const d = m.params.exceptionDetails;
+    logs.push("EXC " + ((d.exception && d.exception.description) || JSON.stringify(d)).slice(0, 600));
+  }
 });
 const send = (method, params = {}, sessionId) => new Promise((r) => {
   const i = ++id; pending.set(i, r); ws.send(JSON.stringify(Object.assign({ id: i, method, params }, sessionId ? { sessionId } : {})));
@@ -63,23 +66,69 @@ const evaluate = async (s, expression) => {
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// One request from the app's frame: what run.rb prints for it.
-const ASK = `async (c, i, compare) => {
+// One request from the app's frame: what run.rb prints for it (a.mask,
+// a.skip, c.nobody and the location as run.rb treats them). A redirect
+// (fetch cannot read a 3xx's location) is asked of the VM directly, as the
+// Service Worker would relay it, and then followed from the frame: where it
+// lands (follow) must be inside the site.
+const ASK = `async (c, i, compare, a, app) => {
   const w = document.getElementById("frame").contentWindow;
   const url = new URL("app" + c.path + (c.query ? "?" + c.query : ""), document.baseURI).href;
   const init = { method: c.method, headers: c.headers || {}, redirect: "manual", cache: "no-store" };
   if (c.body !== undefined) init.body = c.body;
-  const r = await w.fetch(url, init);
-  const buf = new Uint8Array(await r.arrayBuffer());
-  const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  let status, hget, buf, follow = null;
+  if (c.redirect) {
+    const body = new TextEncoder().encode(c.body || "");
+    const headers = Object.assign({ host: location.host }, c.headers || {});
+    const raw = { path: "/app" + c.path, query: c.query || "", base: "/" + app, scheme: location.protocol.replace(/:$/, "") };
+    const r = await window.fmrbWebHost.post({ t: "call", req: { method: c.method, path: decodeURIComponent(raw.path), query: {}, headers, body, raw } }, [body.buffer]);
+    status = r.status;
+    const lower = {};
+    for (const [k, v] of Object.entries(r.headers)) lower[k.toLowerCase()] = v;
+    hget = (k) => (k in lower ? lower[k] : null);
+    buf = new Uint8Array(r.body);
+    const f = await w.fetch(url, Object.assign({}, init, { redirect: "follow" }));
+    const u = new URL(f.url);
+    follow = { status: f.status, redirected: f.redirected, path: u.pathname + u.search, text: (await f.text()).slice(0, 200) };
+  } else {
+    const r = await w.fetch(url, init);
+    status = r.status;
+    hget = (k) => r.headers.get(k);
+    buf = new Uint8Array(await r.arrayBuffer());
+  }
+  const sn = "/" + app + "/app";
+  let keep = compare.filter((k) => !(a.skip || []).includes(k));
+  if (a.mask) {
+    const re = new RegExp(a.mask, "g");
+    const text = new TextDecoder().decode(buf);
+    if (re.test(text)) { buf = new TextEncoder().encode(text.replace(new RegExp(a.mask, "g"), "#")); keep = keep.filter((k) => k !== "content-length"); }
+  }
   const headers = {};
-  for (const k of compare) { const v = r.headers.get(k); if (v !== null) headers[k] = v; }
-  const out = { i, app: c.app, status: r.status, headers, bytes: buf.length, sha256: sha };
-  if ((headers["content-type"] || "").startsWith("text/") && buf.length < 4000) out.body = new TextDecoder().decode(buf);
-  return out;
+  for (const k of keep) {
+    let v = hget(k);
+    if (v === null) continue;
+    if (k === "location") {
+      v = v.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\\/\\/[^/?#]*/, "");
+      if (v === sn || v.startsWith(sn + "/") || v.startsWith(sn + "?")) v = v.slice(sn.length);
+      if (v === "") v = "/";
+    }
+    headers[k] = v;
+  }
+  const out = { i, app: c.app, status, headers };
+  if (c.nobody) {
+    delete out.headers["content-length"];
+    const text = new TextDecoder().decode(buf);
+    out.contains = Object.fromEntries((c.contains || []).map((w) => [w, text.includes(w)]));
+  } else {
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    out.bytes = buf.length; out.sha256 = sha;
+    if ((headers["content-type"] || "").startsWith("text/") && buf.length < 4000) out.body = new TextDecoder().decode(buf);
+  }
+  return { out, follow };
 }`;
 
-const result = { boot: {}, page: {} };
+const result = { boot: {}, page: {}, follow: [] };
+const apps0 = spec.apps || {};
 try {
   const page = (await send("Target.getTargets")).result.targetInfos.find((t) => t.type === "page");
   const s = (await send("Target.attachToTarget", { targetId: page.targetId, flatten: true })).result.sessionId;
@@ -100,8 +149,23 @@ try {
                img: d.images.length ? d.images[0].naturalWidth : null }; })()`);
     for (const [i, c] of spec.cases.entries()) {
       if (c.app !== app) continue;
-      const r = await evaluate(s, `(${ASK})(${JSON.stringify(c)}, ${i}, ${JSON.stringify(spec.compare)})`);
-      console.log(JSON.stringify(r));
+      const r = await evaluate(s, `(${ASK})(${JSON.stringify(c)}, ${i}, ${JSON.stringify(spec.compare)}, ${JSON.stringify(apps0[app] || {})}, ${JSON.stringify(app)})`);
+      console.log(JSON.stringify(r.out));
+      if (r.follow) result.follow.push(Object.assign({ i, app }, r.follow));
+    }
+    // a redirect followed by the frame itself (a navigation through the Service Worker)
+    const nav = { webrick: "app/go", httpd: "app/docs", sinatra_base: "app/old" }[app];
+    if (nav) {
+      await evaluate(s, `(() => { const f = document.getElementById("frame"); const u = new URL(${JSON.stringify(nav)}, document.baseURI);
+        u.searchParams.set("vm", new URL(f.src).searchParams.get("vm")); f.contentWindow.location.href = u.href; })()`);
+      let got = null;
+      for (let i = 0; i < 100; i++) {
+        await wait(100);
+        got = await evaluate(s, `(() => { const d = document.getElementById("frame").contentDocument;
+          return d && d.readyState === "complete" && d.body ? { path: d.location.pathname, text: d.body.innerText.slice(0, 120) } : null; })()`).catch(() => null);
+        if (got && got.path !== "/" + app + "/" + nav && got.text) break;
+      }
+      result.page[app + "_redirect"] = got;
     }
     // the form as a person sends it: typed in and submitted in the frame
     if (app === "form") {
@@ -113,6 +177,6 @@ try {
     }
   }
   result.browser = (await send("Browser.getVersion")).result?.product;
-  console.log("RESULT " + JSON.stringify({ boot: result.boot, page: result.page, browser: result.browser }));
+  console.log("RESULT " + JSON.stringify({ boot: result.boot, page: result.page, follow: result.follow, browser: result.browser }));
   finish(0);
 } catch (e) { console.log("FAIL " + e.message + "\n" + logs.slice(-20).join("\n")); finish(1); }

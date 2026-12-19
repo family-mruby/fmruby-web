@@ -158,6 +158,32 @@ module FmrbWeb
     write_bytes("#{base}.res.json", JSON.generate({ "status" => status.to_i, "headers" => h }))
   end
 
+  # A Location an app answered with, as a reverse proxy passes it back: one
+  # on the page's own host (host, the request's Host) whose path is not under
+  # prefix (the page's path and the mount: where the app sits in the site)
+  # is moved under it, so a redirect the app meant for its own top stays in
+  # the site. A relative one, another host's or one under prefix already is
+  # left as it is. (lib/fmrb_web/rack_app.rb, lib/fmrb_web/webrick.rb)
+  def self.location_in_site(loc, host, prefix)
+    return loc if prefix.empty? || loc.nil?
+
+    m = %r{\A([a-zA-Z][a-zA-Z0-9+.\-]*://)([^/?#]*)(.*)\z}.match(loc)
+    if m
+      return loc unless m[2] == host
+
+      rest = m[3].empty? ? "/" : m[3]
+      return loc if rest == prefix || rest.start_with?("#{prefix}/") || rest.start_with?("#{prefix}?")
+
+      "#{m[1]}#{m[2]}#{prefix}#{rest}"
+    elsif loc.start_with?("/") && !loc.start_with?("//")
+      return loc if loc == prefix || loc.start_with?("#{prefix}/") || loc.start_with?("#{prefix}?")
+
+      prefix + loc
+    else
+      loc
+    end
+  end
+
   # A piece of Ruby the page asked for (web/vm-worker.js run): its error, if
   # any, in /fmrb/io/<id>.run.json.
   def self.run(id)

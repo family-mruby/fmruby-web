@@ -36,7 +36,12 @@ module FmrbWeb
     def call(req)
       env = env_for(req)
       status, headers, body = @app.call(env)
-      [status.to_i, flat_headers(headers), read_body(body, env["REQUEST_METHOD"] == "HEAD")]
+      h = flat_headers(headers)
+      # a redirect to the app's own top is kept in the site (FmrbWeb.location_in_site)
+      h.each_key do |k|
+        h[k] = FmrbWeb.location_in_site(h[k], env["HTTP_HOST"].to_s, env["SCRIPT_NAME"]) if k.downcase == "location"
+      end
+      [status.to_i, h, read_body(body, env["REQUEST_METHOD"] == "HEAD")]
     end
 
     # The Rack env of a request. req has method, path, query (a Hash),
