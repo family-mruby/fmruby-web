@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WEBrick's documented examples - fmruby-web development build</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../demo.css">
+<script src="../lang.js"></script>
+</head>
+<body>
+<main class="wide">
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">WEBrick の文書の例</span><span lang="en">WEBrick's documented examples</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
+  <p>
+    <span lang="ja">webrick gem 1.9.2 の文書 (README.md・lib/webrick.rb・lib/webrick/httpservlet/abstract.rb) にあるコードを、1 文字も変えずに
+      並べたプログラムです。どの部分をどこから取ったかは、プログラムの中の <code># --- from</code> の行に書いてあります。
+      <code>~/public_html</code> は、このプログラムの横の public_html/ です (HOME をプログラムのフォルダにしています)。CRuby では:</span>
+    <span lang="en">Programs made of the code in the documentation of the webrick gem 1.9.2 (README.md, lib/webrick.rb,
+      lib/webrick/httpservlet/abstract.rb), not one letter changed. The lines <code># --- from</code> in each program say where each part comes from.
+      <code>~/public_html</code> is public_html/ beside the programs (HOME is their folder). On CRuby:</span>
+  </p>
+  <pre class="cmd" id="cmd">cd webrick &amp;&amp; HOME=$PWD ruby servlet.rb      # http://localhost:8000/</pre>
+  <div class="bar">
+    <select id="program" aria-label="program">
+      <option value="servlet.rb">servlet.rb: DocumentRoot + servlet (/simple)</option>
+      <option value="public_html.rb">public_html.rb: DocumentRoot (FileHandler)</option>
+      <option value="mount_proc.rb">mount_proc.rb: mount_proc</option>
+    </select>
+    <span id="state" class="state">starting</span>
+    <button id="reload"><span lang="ja">読み直す</span><span lang="en">Reload</span></button>
+    <a id="open" href="#" target="_blank" hidden><span lang="ja">別のタブで開く</span><span lang="en">Open in a tab</span></a>
+  </div>
+  <iframe id="frame" class="frame" title="WEBrick"></iframe>
+  <details open><summary><span lang="ja">プログラム</span><span lang="en">The program</span></summary><pre id="source" class="log"></pre></details>
+  <details><summary><span lang="ja">VM のログ (WEBrick のログ)</span><span lang="en">The VM's log (WEBrick's log)</span></summary><pre id="log" class="log"></pre></details>
+  <p class="muted">
+    <span lang="ja">文書の次の例 (abstract.rb の Configurable) は入れていません。その文 (<code>%q{}</code> の後に別の文字列が続く) は CRuby 3.4 でも PicoRuby でも構文の誤りになるためです。</span>
+    <span lang="en">The documentation's next example (Configurable in abstract.rb) is left out: its text (a <code>%q{}</code> followed by another string) is a syntax error in CRuby 3.4 and in PicoRuby alike.</span>
+  </p>
+  <p class="muted"><span lang="ja">ソース: </span><span lang="en">Source: </span>
+    <a href="https://github.com/family-mruby/fmruby-web/tree/main/web/demos/apps/webrick">web/demos/apps/webrick</a></p>
+  <section class="about">
+  <h2><span lang="ja">動いているもの</span><span lang="en">What runs here</span></h2>
+  <p>
+    <span lang="ja">本物の rack 3.2.9・Sinatra 4.2.2・WEBrick 1.9.2 が、PicoRuby の wasm の中で、上流のソースのまま動いています。
+      ページの要求は Service Worker が受け取り、このタブの Web Worker の中の Ruby (PicoRuby の VM) に渡します。サーバはありません。</span>
+    <span lang="en">The real rack 3.2.9, Sinatra 4.2.2 and WEBrick 1.9.2 run inside PicoRuby's wasm, their upstream source unchanged.
+      A Service Worker takes the page's requests and hands them to Ruby (PicoRuby's VM) in a Web Worker of this tab. There is no server.</span>
+  </p>
+  <h2><span lang="ja">できないこと</span><span lang="en">What it cannot do</span></h2>
+  <ul>
+    <li><span lang="ja">要求は 1 つずつ処理します (VM が 1 つなので、時間のかかる要求の間はほかが待ちます)</span>
+      <span lang="en">Requests are answered one at a time (one VM: a slow request makes the others wait)</span></li>
+    <li><span lang="ja">少しずつ返す応答 (チャンク・Server-Sent Events) は、全部できてから一度に返ります</span>
+      <span lang="en">A response sent bit by bit (chunked, Server-Sent Events) arrives all at once, when it is complete</span></li>
+    <li><span lang="ja">動くのはこのタブの中だけです。ほかの PC やスマートフォンからは見えません (ネットワークのサーバではありません)</span>
+      <span lang="en">It works only inside this tab; no other PC or phone can reach it (it is not a server on the network)</span></li>
+    <li><span lang="ja">セッションと Cookie は使えません (Service Worker の応答に Set-Cookie を付けられないため)</span>
+      <span lang="en">No sessions or cookies (a Service Worker's response cannot carry Set-Cookie)</span></li>
+    <li><span lang="ja"><code>/</code> から始まる絶対パスでアプリ自身を指すと、このサイトの外に出ます。相対パスか、Rack の SCRIPT_NAME (Sinatra の <code>url</code>・<code>to</code>) で書いてください</span>
+      <span lang="en">An absolute path starting with <code>/</code> to the app itself leaves this site: use a relative path, or Rack's SCRIPT_NAME (Sinatra's <code>url</code>, <code>to</code>)</span></li>
+    <li><span lang="ja">PC のブラウザだけで試しています</span>
+      <span lang="en">Tried in browsers on a PC only</span></li>
+  </ul>
+</section>
+
+</main>
+<script type="module">
+import { startDemo } from "../demo.js";
+startDemo("webrick");
+</script>
+</body>
+</html>

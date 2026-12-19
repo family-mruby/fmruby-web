@@ -1,0 +1,26 @@
+app_handle_name = "rd_engine"
+app_screen_name = "RPG Engine"
+app_screen_name_ja = "RPGエンジン"
+default_window_mode = "window"
+default_window_width = 220
+default_window_height = 110
+default_window_pos_x = 40
+default_window_pos_y = 30
+
+# Keys the store reads.
+app_id = "rd_engine"
+app_version = "1.3.4"
+app_author = "Family mruby"
+app_description = "The engine the RPG games made with the RPG editor run on (RPG Demo and others). Installed with them; opened by itself it only says what it is"
+app_description_ja = "RPG エディタで作った RPG (RPGデモなど) が動くエンジン。ゲームと一緒に入る。これだけを開くと何かを言うだけ"
+app_category = "development"
+app_env = ["modern"]
+app_min_os = "3.5.2"
+app_license = "MIT"
+app_source = "https://github.com/family-mruby/family-mruby-apps"
+# Needs a Family mruby release after 3.5.3 (sprite source_rect= and z=, extra canvases,
+# TileMap.from_bytes), as rpg_demo does: until then a store lists it only with Show apps in
+# development on. On that release: app_min_os to it, and this line out (with rpg_demo's).
+stage = "dev"
+# tools/ (the PC's baking tools) and doc/ stay on the PC.
+app_files = ["rd_engine.rb", "engine/"]

@@ -1,0 +1,21 @@
+/* The demos' pages (web/demos/pages): the app in a frame, with its bar */
+main.wide { max-width: 72rem; }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0; font-size: .9rem; }
+.bar .state { flex: 1; min-width: 12rem; color: var(--muted); }
+.bar .state.error { color: #c33; }
+.bar button, .bar select, .bar input { font: inherit; }
+.frame { width: 100%; height: 62vh; min-height: 22rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+pre.cmd { background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .75rem; overflow: auto; font-size: .9rem; }
+pre.log { white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; background: var(--box); border: 1px solid var(--line);
+          border-radius: 6px; padding: .4rem .6rem; max-height: 14rem; overflow: auto; margin: .25rem 0; }
+details { margin: .75rem 0; }
+.about h2 { font-size: 1rem; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+.files { display: flex; flex-wrap: wrap; gap: .25rem; margin: .25rem 0; }
+.files button { font: 13px ui-monospace, monospace; padding: .1rem .5rem; border: 1px solid var(--line); background: var(--box); color: inherit; border-radius: 4px; cursor: pointer; }
+.files button.on { border-color: var(--accent); color: var(--accent); font-weight: bold; }
+textarea.code { width: 100%; height: 50vh; min-height: 18rem; box-sizing: border-box; font: 13px/1.5 ui-monospace, monospace;
+                background: var(--box); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: .5rem; tab-size: 2; }
+input.command { font: 13px ui-monospace, monospace; flex: 1; min-width: 12rem; }
+.response { white-space: pre-wrap; font: 12px/1.45 ui-monospace, monospace; }

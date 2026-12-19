@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No Referer path or query: the page may be opened with ?zenoh_pass= (main.js). A room's key
+     (#room=) is in the fragment, which is never sent anywhere. -->
+<meta name="referrer" content="strict-origin">
+<title>Family mruby Web Studio</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body {
+    margin: 0; min-height: 100%;
+    background: #1a1a22; color: #ddd;
+    font-family: monospace;
+  }
+  body { display: flex; flex-direction: column; align-items: center; }
+  h1 { font-size: 16px; margin: 12px 0 8px; }
+  #dev-mark {
+    margin: -4px 0 8px; padding: 2px 8px; font-size: 13px;
+    color: #1a1a22; background: #e8b84a; border-radius: 3px;
+  }
+  #screen-box { position: relative; line-height: 0; max-width: 100%; }
+  /* Full screen: the box fills the display and the canvas is centred on
+     black, so the zoom calculation has the whole screen to work with. */
+  #screen-box:fullscreen {
+    width: 100%; height: 100%; background: #000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas {
+    display: block;
+    width: 852px; height: 480px;   /* replaced by the zoom setting on load */
+    image-rendering: pixelated;
+    background: #000;
+    outline: none;
+  }
+  /* The CRT look (crt.js) draws here, over #screen, which stays the picture
+     and keeps the pointer, the touches and the keyboard focus: this canvas
+     lets every event through. main.js places and sizes it. */
+  #crt-view {
+    position: absolute; left: 0; top: 0;
+    pointer-events: none;
+    image-rendering: auto;
+  }
+  /* The canvas rule above sets display, which beats the hidden attribute:
+     without this the empty overlay stays on screen, black, over #screen. */
+  #crt-view[hidden] { display: none; }
+  /* The frame around the screen (doc/web_crt, C3): a cabinet drawn with CSS
+     around #screen-box, never on the canvases. Without data-kind (frame off,
+     full screen, a narrow window) the wrappers are bare blocks and the page
+     is laid out as it was without them. main.js picks the kind and measures
+     what it adds, for the zoom. Nothing in it reacts to the pointer. */
+  #frame { max-width: 100%; }
+  #frame .side, #frame .chin, #frame .stand { display: none; }
+  #frame .side, #frame .chin, #frame .stand {
+    pointer-events: none; user-select: none; -webkit-user-select: none;
+  }
+  #frame[data-kind] .bezel {
+    display: grid; grid-template-columns: auto auto; position: relative;
+  }
+  #frame[data-kind] .glass { grid-column: 1; grid-row: 1; }
+  #frame[data-kind] .chin {
+    grid-column: 1; grid-row: 2;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    position: relative; line-height: 1;
+  }
+  #frame .badge { font: 9px/1 sans-serif; letter-spacing: 0.14em; white-space: nowrap; }
+  #frame .lamp { width: 5px; height: 5px; border-radius: 50%; }
+  #frame .button, #frame[data-kind="tv"] .lamp { display: none; }
+  #frame[data-kind="monitor"] .button { display: block; }
+  #frame[data-kind] .stand {
+    display: flex; flex-direction: column; align-items: center;
+  }
+  /* The light of the screen on the inner edge of the frame: a soft glow
+     around the box, on the frame and not over the picture. */
+  #frame[data-kind] #screen-box {
+    box-shadow: 0 0 0 1px #000, 0 0 10px 2px var(--spill, rgba(160,180,255,0.14));
+  }
+
+  /* Sharp: a flat-panel monitor. Thin dark bezel, a power lamp, a stand. */
+  #frame[data-kind="lcd"] .bezel {
+    padding: 10px 10px 0;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #2c2c32, #1d1d22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.07), inset 0 0 0 1px #34343c,
+                0 8px 18px rgba(0,0,0,0.45);
+  }
+  #frame[data-kind="lcd"] .chin { height: 18px; }
+  #frame[data-kind="lcd"] .badge { color: #7d7d8a; }
+  #frame[data-kind="lcd"] .lamp {
+    position: absolute; right: 12px; top: 7px;
+    background: #57d46f; box-shadow: 0 0 4px #57d46f;
+  }
+  #frame[data-kind="lcd"] .neck {
+    width: 64px; height: 16px;
+    background: linear-gradient(90deg, #232329, #3d3d45 50%, #232329);
+  }
+  #frame[data-kind="lcd"] .base {
+    width: 190px; height: 6px; border-radius: 4px 4px 1px 1px;
+    background: linear-gradient(180deg, #44444c, #2a2a30);
+  }
+
+  /* CRT, a television: a thick wooden cabinet, the tube behind a black
+     mask, two knobs and the speaker on the right. */
+  #frame[data-kind="tv"] .bezel {
+    padding: 22px 16px 0 22px;
+    border-radius: 20px;
+    background:
+      repeating-linear-gradient(88deg, rgba(0,0,0,0.10) 0 2px, rgba(255,255,255,0.035) 2px 6px,
+                                rgba(0,0,0,0.05) 6px 11px, rgba(255,255,255,0.02) 11px 13px),
+      linear-gradient(180deg, #80502b, #5b3519 70%, #4c2c14);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.16), inset 0 -4px 8px rgba(0,0,0,0.45),
+                0 12px 26px rgba(0,0,0,0.6);
+  }
+  #frame[data-kind="tv"] .glass {
+    padding: 10px; border-radius: 18px;
+    background: #0b0b0d;
+    box-shadow: 0 0 0 3px #3b2311, 0 0 0 4px rgba(255,255,255,0.12), inset 0 0 12px #000;
+    --spill: rgba(150,205,255,0.20);
+  }
+  #frame[data-kind="tv"] .side {
+    grid-column: 2; grid-row: 1 / span 2;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    width: 64px; margin-left: 16px; padding: 6px 0 22px;
+  }
+  #frame[data-kind="tv"] .knob {
+    position: relative; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #d8d2c6, #8d867a 55%, #3c3832 100%);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 -2px 3px rgba(0,0,0,0.35);
+  }
+  #frame[data-kind="tv"] .knob::after {
+    content: ''; position: absolute; left: 16px; top: 3px; width: 2px; height: 11px;
+    background: #2a2622; border-radius: 1px;
+  }
+  #frame[data-kind="tv"] .knob + .knob::after { transform: rotate(50deg); transform-origin: 1px 14px; }
+  #frame[data-kind="tv"] .grille {
+    flex: 1 1 auto; width: 50px; min-height: 40px; margin-top: 6px; border-radius: 6px;
+    background: repeating-linear-gradient(180deg, #24150a 0 3px, #6a4424 3px 6px);
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.7);
+  }
+  #frame[data-kind="tv"] .chin { height: 22px; }
+  #frame[data-kind="tv"] .badge { color: #e6cfa4; text-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+  #frame[data-kind="tv"] .neck { display: none; }
+  #frame[data-kind="tv"] .base {
+    width: 72%; height: 8px; border-radius: 0 0 6px 6px;
+    background: linear-gradient(180deg, #2a1a0d, #120b05);
+  }
+
+  /* CRT, a computer monitor: a thick beige case, the tube in a recess, a
+     power button and its lamp under it. */
+  #frame[data-kind="monitor"] .bezel {
+    padding: 24px 24px 0;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ddd6c3, #c6bea8);
+    box-shadow: inset 0 2px 0 #f1ecdf, inset 0 -4px 8px rgba(0,0,0,0.18),
+                0 12px 24px rgba(0,0,0,0.55);
+  }
+  #frame[data-kind="monitor"] .glass {
+    padding: 12px; border-radius: 12px;
+    background: #121212;
+    box-shadow: 0 0 0 3px #aaa28c, 0 0 0 5px #ebe5d6, inset 0 0 12px #000;
+    --spill: rgba(150,255,190,0.16);
+  }
+  #frame[data-kind="monitor"] .chin { height: 30px; justify-content: flex-start; padding: 0 4px; }
+  #frame[data-kind="monitor"] .badge { color: #6f6858; }
+  #frame[data-kind="monitor"] .button {
+    margin-left: auto; width: 20px; height: 10px; border-radius: 2px;
+    background: linear-gradient(180deg, #e9e3d4, #b2aa94);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+  #frame[data-kind="monitor"] .lamp { background: #e8a33a; box-shadow: 0 0 4px #e8a33a; }
+  #frame[data-kind="monitor"] .neck {
+    width: 110px; height: 10px;
+    background: linear-gradient(180deg, #b4ac96, #a49c86);
+  }
+  #frame[data-kind="monitor"] .base {
+    width: 230px; height: 8px; border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(180deg, #cfc7b1, #a9a18b);
+  }
+  #start {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.7); cursor: pointer;
+    font-size: 20px; line-height: normal;
+  }
+  /* A link the page refuses (main.js, PASS_WITHOUT_NODE): a message, not a switch. */
+  #start.refused {
+    cursor: default; padding: 16px; box-sizing: border-box;
+    text-align: center; font-size: 16px; line-height: 1.4; background: rgba(0,0,0,0.85);
+  }
+  /* The panels below the screen (T8c): body text 14px, every note at least
+     4.5:1 against the page's #1a1a22 (#9a9aa8 is 6.2:1, #8a8a97 5.1:1). */
+  #status { margin-top: 8px; font-size: 13px; color: #9a9aa8; }
+  /* Two panels rather than four rows of identical grey buttons. What each
+     control belongs to is the thing the old layout did not say. */
+  #panels {
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+    align-items: flex-start;
+    width: 100%; max-width: 780px; box-sizing: border-box;
+    padding: 0 12px; margin-top: 10px;
+  }
+  .panel {
+    flex: 1 1 300px; min-width: 0; box-sizing: border-box;
+    border: 1px solid #34343e; border-radius: 4px;
+    padding: 8px 10px 10px;
+    font-size: 14px; line-height: 1.4; color: #bbb;
+  }
+  .panel h2 {
+    font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #a0a0ad; font-weight: normal;
+    margin: 0 0 8px; padding-bottom: 5px;
+    border-bottom: 1px solid #2a2a33;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px;
+  }
+  /* The measurement rides in the heading: it describes the panel rather than
+     being one more thing in it. */
+  .panel h2 .meta { text-transform: none; letter-spacing: 0; color: #9a9aa8; margin-left: auto; text-align: right; }
+  .field { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .field > label { flex: 0 0 96px; color: #9a9aa8; }
+  .field > select, .field > input { flex: 1 1 auto; min-width: 0; }
+  .group { margin-bottom: 9px; }
+  .group:last-of-type { margin-bottom: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .row + .row { margin-top: 4px; }
+  .lead { flex: 0 0 96px; color: #9a9aa8; }
+  .row .lead + * { min-width: 0; }
+  .note { margin: 3px 0 0 102px; color: #9a9aa8; }
+  .room-line { margin: 0 0 8px; color: #e0c060; }
+  /* Whether the router checks this page's name (main.js doorLine): green
+     when files can go, yellow on the shared connection, grey before, red
+     when the door refused the pass. */
+  .door-line { margin: 0 0 8px; padding: 3px 8px; border-left: 3px solid #555; }
+  .door-line.ok { color: #8fdc8f; border-color: #4f9a4f; background: #1d2a1f; }
+  .door-line.shared { color: #e8c860; border-color: #a08a30; background: #2a271a; }
+  .door-line.wait { color: #b0b0bc; }
+  .door-line.refused { color: #f08a80; border-color: #a04a40; background: #2a1b1a; }
+  .panel select, .panel button, .panel input {
+    background: #111; color: #ddd; border: 1px solid #555;
+    font-family: monospace; font-size: 14px;
+  }
+  .panel button { cursor: pointer; padding: 2px 8px; }
+  .panel button:disabled { color: #808088; border-color: #3a3a44; cursor: default; }
+  /* Erasing is the one thing here that cannot be undone. */
+  .panel button.danger { border-color: #6b3a3a; color: #c99; }
+  /* The whole page is the drop target, so the whole page says so. */
+  body.dropping { outline: 2px dashed #6a6; outline-offset: -6px; }
+  #status { max-width: 100%; box-sizing: border-box; }
+  #about {
+    margin: 14px 0 24px; font-size: 14px;
+    line-height: 1.6; color: #b0b0bc;
+    width: 100%; max-width: 780px; box-sizing: border-box; padding: 0 12px;
+  }
+  #about > summary {
+    cursor: pointer; color: #9a9aa8; font-size: 13px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  #about h2 { font-size: 15px; color: #ccc; margin: 14px 0 4px; }
+  #about ul { margin: 4px 0; padding-left: 20px; }
+  #about kbd {
+    background: #26262e; border: 1px solid #454550; border-radius: 3px;
+    padding: 0 4px;
+  }
+  /* Narrow screens: stack the rows instead of trying to fit them side by
+     side. One item per line can never be wider than the line, so the page
+     stops scrolling sideways and the machine keeps the width to itself. */
+  /* Narrow screens: the panels sit one above the other (flex-wrap already
+     does that), and inside them the label goes above its control. A select
+     is as wide as its longest option unless told otherwise, and one long
+     option was what used to push the whole page sideways. */
+  @media (max-width: 700px) {
+    .field { flex-direction: column; align-items: stretch; gap: 2px; }
+    .field > label, .lead { flex: 0 0 auto; }
+    .panel select, .panel input { width: 100%; max-width: 100%; box-sizing: border-box; }
+    .note { margin-left: 0; }
+    #about { font-size: 13px; overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<h1>Family mruby Web Studio</h1>
+<p id="dev-mark" hidden></p>
+<div id="frame">
+  <div class="bezel">
+    <div class="glass">
+      <div id="screen-box">
+        <canvas id="screen" width="426" height="240" tabindex="0"></canvas>
+        <canvas id="crt-view" hidden></canvas>
+        <div id="start">Click to start</div>
+      </div>
+    </div>
+    <div class="side" aria-hidden="true"><span class="knob"></span><span class="knob"></span><span class="grille"></span></div>
+    <div class="chin" aria-hidden="true"><span class="badge">Family mruby</span><span class="button"></span><span class="lamp"></span></div>
+  </div>
+  <div class="stand" aria-hidden="true"><span class="neck"></span><span class="base"></span></div>
+</div>
+<div id="status">loading...</div>
+<div id="panels">
+  <section class="panel">
+    <h2>Display</h2>
+    <div class="field">
+      <label for="res-select">Resolution</label>
+      <select id="res-select">
+        <option value="426x240">426 x 240 (as shipped)</option>
+        <option value="640x360">640 x 360</option>
+        <option value="852x480">852 x 480</option>
+        <option value="1280x720">1280 x 720</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="zoom-select">Zoom</label>
+      <select id="zoom-select">
+        <option value="fit">Fit</option>
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3">3x</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="look-select">Look</label>
+      <select id="look-select">
+        <option value="flat">Sharp pixels</option>
+        <option value="crt">CRT</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="frame-select">Frame</label>
+      <select id="frame-select">
+        <option value="tv">On (CRT: a TV set)</option>
+        <option value="monitor">On (CRT: a monitor)</option>
+        <option value="off">Off</option>
+      </select>
+    </div>
+    <div class="group" id="crt-controls" hidden>
+      <div class="field"><label for="crt-scan">Scanlines</label><input id="crt-scan" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-mask">Grille</label><input id="crt-mask" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-glow">Glow</label><input id="crt-glow" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-curve">Curve</label><input id="crt-curve" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-vignette">Corners</label><input id="crt-vignette" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-ntsc">NTSC colour</label><input id="crt-ntsc" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-flicker">Flicker</label><input id="crt-flicker" type="range" min="0" max="100"></div>
+      <div class="field"><label for="crt-noise">Noise</label><input id="crt-noise" type="range" min="0" max="100"></div>
+      <div class="row"><span class="lead"></span><button id="crt-standard" type="button">Standard</button> <button id="crt-strong" type="button">Strong</button></div>
+    </div>
+    <p class="note" id="look-note" hidden></p>
+    <div class="row"><button id="fullscreen-btn" type="button">Full screen</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>Your files <span class="meta" id="storage-state">checking...</span></h2>
+    <div class="group">
+      <div class="row">
+        <span class="lead">Add</span>
+        <button id="add-files-btn" type="button" disabled>Files...</button>
+        <button id="add-folder-btn" type="button" disabled>Folder...</button>
+      </div>
+      <div class="row">
+        <span class="lead">into</span>
+        <select id="add-dest" disabled></select>
+      </div>
+      <p class="note">or drop them anywhere on this page</p>
+    </div>
+    <div class="group" id="work" hidden>
+      <div class="row">
+        <span class="lead">Work folder</span>
+        <span id="work-state">not linked</span>
+      </div>
+      <div class="row">
+        <span class="lead"></span>
+        <button id="work-link" type="button" disabled>Link a folder...</button>
+        <button id="work-stop" type="button" hidden>Stop</button>
+        <button id="work-push" type="button" hidden>Send my work back</button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="row">
+        <span class="lead">Backup</span>
+        <button id="home-export" type="button" disabled>Download</button>
+        <button id="home-import-btn" type="button" disabled>Restore</button>
+        <button id="home-reset" class="danger" type="button" disabled>Erase</button>
+      </div>
+    </div>
+    <input id="home-import" type="file" accept=".tar" hidden>
+    <input id="add-files" type="file" multiple hidden>
+    <input id="add-folder" type="file" webkitdirectory hidden>
+  </section>
+
+  <section class="panel">
+    <h2>Network <span class="meta" id="node-state">node: checking...</span></h2>
+    <!-- A room's link (main.js, G2): which room this visit is in. -->
+    <p class="room-line" id="room-state" hidden></p>
+    <!-- A page with a pass (main.js, T8/T8c): whether the router checks its name. -->
+    <p class="door-line" id="door-state" hidden></p>
+    <div class="field">
+      <label for="router-input">Router</label>
+      <input id="router-input" type="text" spellcheck="false"
+             autocomplete="off" placeholder="ws/localhost:7449 (as shipped)">
+    </div>
+    <p class="note" id="router-note"></p>
+  </section>
+</div>
+<details id="about">
+  <summary>How to use it</summary>
+  <ul>
+    <li><b>Click the screen</b> to switch the machine on (on a first visit
+      the page reloads itself once to become cross-origin isolated). Mouse and keyboard
+      work while it has focus; the top-left menu has the launcher and the
+      editor.</li>
+    <li><b>Sound</b> starts only after that first click.</li>
+    <li><b>Kana:</b> <kbd>Ctrl</kbd>+<kbd>Space</kbd>, or click <kbd>[A]</kbd>
+      in the menu bar. Romaji as usual.</li>
+    <li><b>Kept between visits:</b> <code>/home</code>, <code>/app/usr</code>
+      (where the launcher looks for your apps), and your settings. None of it
+      leaves this browser.</li>
+    <li><b>Not kept:</b> everything else, <code>/tmp</code> above all. A
+      private window, or a browser that refuses storage, keeps nothing after
+      the tab closes. A browser may reclaim the space after a long absence,
+      unless <b>Your files</b> says <i>protected</i>.</li>
+    <li><b>Backup:</b> <b>Download</b> saves your work and settings as one
+      file; <b>Restore</b> puts them back, here or in another browser.
+      <b>Erase</b> clears both, and puts every setting back to its default.</li>
+    <li><b>Two tabs:</b> only the first one saves.</li>
+    <li><b>Network:</b> Asterism apps reach a Zenoh router over WebSocket
+      (<code>ws/&lt;host&gt;:&lt;port&gt;</code>). From an https page that is
+      <code>wss://</code>, except to this computer. A router typed in the
+      panel is used from the next start; <code>?zenoh=</code> in the address
+      overrides it for one visit. The connection opens when an Asterism app
+      uses it (Receiving, for one). This browser joins as the node shown in
+      the panel; a second tab, or a browser that refuses storage, joins under
+      a name of its own that is not kept.</li>
+    <li><b>A link from the Console:</b> it carries a pass and the node to
+      join as, for that visit only (neither is kept, and the pass goes only
+      over <code>wss://</code>). A link with a pass but no node is refused.
+      The router's door takes the pass when the page opens; it is refused
+      when it has expired, was revoked, or another page took it -- then open
+      the page again from the Console. While the router checks the page's
+      node against your certificate (<i>checked as</i>), files can go;
+      on the shared connection (another name, or a newer page from the
+      Console took the node over) they cannot.</li>
+    <li><b>A room link:</b> the page joins the room until the time shown and
+      takes a seat, whose node it uses; the apps' keys go under
+      <code>room/&lt;slot&gt;/</code>. The room's key is not kept and goes only
+      over <code>wss://</code>, so a room needs an https page and a router
+      that is not this computer. One seat per browser: a newer tab takes it,
+      and reloading takes it back.</li>
+    <li><b>Look:</b> <b>CRT</b> draws the screen like a picture tube
+      (scanlines, the grille, glow, a curved glass, the colour bleed of a
+      composite signal, flicker and noise); each effect has its own
+      strength, and 0 turns it off. <b>Standard</b> and <b>Strong</b> set them
+      all at once (Strong shows best in a demo). Flicker and noise redraw the
+      screen 30 times a second. <code>?look=crt</code> in the
+      address opens a visit with it, without changing what you chose.</li>
+    <li><b>Frame:</b> a monitor around the screen with Sharp pixels, a TV set
+      or a monitor of the tube days with CRT. Only for the look: nothing on
+      it can be pressed. It steps aside in full screen and where the window
+      is too narrow for it. <code>?frame=off</code> (or <code>tv</code>,
+      <code>monitor</code>) chooses for one visit.</li>
+    <li><b>Resolution</b> reloads the page when changed. <b>Colours</b> are
+      the machine's own: pick a theme in Config, inside it.</li>
+    <li><b>Full screen:</b> where the browser allows it the machine keeps
+      <kbd>Esc</kbd>; where it does not, <kbd>Esc</kbd> leaves full screen.</li>
+    <li><b>Phone or tablet:</b> it runs, the screen is fitted, and a finger
+      works as a mouse -- but you cannot type, so the editor and the shell
+      need a real keyboard.</li>
+  </ul>
+  <h2>What it is not</h2>
+  <ul>
+    <li>Not a service: everything runs in this page, on your machine.</li>
+    <li>Not a machine that remembers everything: outside the places named
+      above, it is rebuilt from the bundle on each visit.</li>
+    <li>Desktop Chrome and Firefox are the target. Safari is untested.</li>
+  </ul>
+</details>
+<script>
+  // What a link from the console hands this visit (doc/ruby_asterism, G1,
+  // G1.5), in the fragment (never sent to the server that serves this page):
+  //   zenoh_pass=<pass>   the router door's pass (also the older ?zenoh_pass=)
+  //   zenoh_node=<id>     the node ID to join as, this visit only (a link with a
+  //                       pass must have one: main.js refuses it otherwise)
+  //   app=<path>          the app to open (like ?app=)
+  //   room=<key>          a room's key (G2): the page joins that room's key
+  //                       space through the door; no pass, no node ID
+  //   zenoh_pass_until=<s> until when the pass may first be used (Unix
+  //                       seconds; main.js says so when it has expired)
+  // Read before anything else runs, taken out of the address bar at once (the
+  // history entry is replaced) and kept only in memory for main.js. The pass
+  // goes to the WebSocket link (wss:// only). On a first visit
+  // coi-serviceworker reloads the page to become cross-origin isolated; that
+  // reload alone gets them back in the fragment, so they are not lost.
+  (function () {
+    var got = {};
+    var NAMES = ['zenoh_pass', 'zenoh_node', 'app', 'room', 'zenoh_pass_until'];
+    function keep(part, fromQuery) {
+      return part.split('&').filter(function (kv) {
+        for (var i = 0; i < NAMES.length; i++) {
+          var name = NAMES[i];
+          // Only the pass is taken from the query (the older links); ?app=
+          // stays the page's own query parameter.
+          if (fromQuery && name !== 'zenoh_pass') continue;
+          if (kv.indexOf(name + '=') === 0) {
+            if (got[name] === undefined) {
+              try { got[name] = decodeURIComponent(kv.slice(name.length + 1).replace(/[+]/g, ' ')); } catch (e) { got[name] = ''; }
+            }
+            return false;
+          }
+        }
+        return kv !== '';
+      }).join('&');
+    }
+    try {
+      var q = keep(location.search.replace(/^[?]/, ''), true);
+      var h = keep(location.hash.replace(/^#/, ''), false);
+      if (got.zenoh_pass === undefined && got.zenoh_node === undefined && got.app === undefined &&
+          got.room === undefined) return;
+      var bare = location.pathname + (q ? '?' + q : '') + (h ? '#' + h : '');
+      history.replaceState(history.state, '', bare);
+      if (got.zenoh_pass) window.FMRB_ZENOH_PASS = got.zenoh_pass;
+      if (got.zenoh_node) window.FMRB_ZENOH_NODE = got.zenoh_node;
+      if (got.app) window.FMRB_LINK_APP = got.app;
+      if (got.room) window.FMRB_ROOM_KEY = got.room;
+      if (got.zenoh_pass_until) window.FMRB_ZENOH_PASS_UNTIL = got.zenoh_pass_until;
+      var back = NAMES.filter(function (n) { return got[n]; }).map(function (n) {
+        return n + '=' + encodeURIComponent(got[n]);
+      }).join('&');
+      window.coi = window.coi || {};
+      window.coi.doReload = function () {
+        if (back) history.replaceState(history.state, '', bare + (h ? '&' : '#') + back);
+        location.reload();
+      };
+    } catch (e) {
+      // Without the History API the page keeps the URL as it came.
+    }
+  })();
+</script>
+<script>
+  // coi-serviceworker reloads the page on a first visit as soon as it sees its
+  // worker installing ("updatefound"). That reload can leave before the
+  // worker is active: the reloaded page is then neither controlled nor
+  // cross-origin isolated, and coi-serviceworker does not reload a second
+  // time (it marks its own reload), so the page stays at "waiting for
+  // cross-origin isolation" (and a ?receive= sender gets no answer). So the
+  // reload waits until the worker is ready, and goes through it. The reload
+  // set above for a link (window.coi.doReload) is the one made then.
+  (function () {
+    var sw = navigator.serviceWorker;
+    if (!sw) return;
+    window.coi = window.coi || {};
+    var reload = window.coi.doReload || function () { location.reload(); };
+    window.coi.doReload = function () {
+      var done = false;
+      var go = function () { if (!done) { done = true; reload(); } };
+      sw.ready.then(go, go);
+      setTimeout(go, 5000); // a worker that never becomes ready: reload as before
+    };
+  })();
+</script>
+<script src="coi-serviceworker.js?v=00e7ade74957"></script>
+<script src="keymap.js?v=00e7ade74957"></script>
+<script>
+  // Where core_web.js/.wasm/.data are served from, and the cache-busting
+  // suffix for them. `rake wasm:dist` rewrites both when it lays out a
+  // self-contained directory (base "", version "?v=<build stamp>").
+  window.FMRB_WASM_BASE = '';
+  window.FMRB_WASM_VER = '?v=00e7ade74957';
+  // The OS version (FMRB_OS_VERSION of fmrb.h), filled in by `rake wasm:dist`;
+  // a page of the same origin asks for it before sending an app (?receive=).
+  window.FMRB_OS_VERSION = '3.6.0';
+  // A trial build's mark (the short commit; rake wasm:dist with
+  // FMRB_WEB_DEV=1), shown in the title and under the heading. Empty: none.
+  window.FMRB_DEV_MARK = '0b916881';
+</script>
+<script src="core_web.js?v=00e7ade74957"></script>
+<script src="crt.js?v=00e7ade74957"></script>
+<script src="main.js?v=00e7ade74957"></script>
+</body>
+</html>

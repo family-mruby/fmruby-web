@@ -1,0 +1,28 @@
+app_handle_name = "star_well"
+app_screen_name = "Star Well"
+app_screen_name_ja = "星灯りの井戸"
+default_window_mode = "fullscreen"
+large_memory = 1
+# Map events are compiled (eval) as the party enters a map: the compiler
+# recurses on the C stack, more than the default 16 KB holds.
+task_stack_kb = 32
+
+# Keys the store reads.
+app_id = "star_well"
+app_version = "0.1.0"
+app_author = "Family mruby"
+app_description = "A small RPG made with the RPG editor: bring the star light back to the village"
+app_description_ja = "RPG エディタで作った小さな RPG。村の星灯りを取り戻す"
+app_category = "development"
+app_env = ["modern"]
+app_min_width = 426
+app_min_height = 240
+app_requires = ["rd_engine"]
+app_requires_min = { rd_engine = "1.2.0" }
+app_min_os = "3.5.2"
+app_license = "MIT"
+# Being made: a store lists it only with Show apps in development on. To offer
+# it, take this line out (and app_min_os as rd_engine's says).
+stage = "dev"
+# The engine is rd_engine (app_requires); scenario/src/ and art/ stay on the PC.
+app_files = ["scenario/game.json", "scenario/members.json", "scenario/monsters.json", "scenario/items.json", "scenario/spells.json", "scenario/maps/", "scenario/gfx/", "scenario/events/", "scenario/sounds/"]

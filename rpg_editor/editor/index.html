@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>RPG Editor</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="menubar">
+  <span class="brand">RPG Editor</span>
+  <span id="game-title"></span>
+  <button id="m-save" title="保存 (Ctrl+S)">保存</button>
+  <button id="m-bake" title="make_maps.rb で焼く">焼く</button>
+  <button id="m-try" title="選んだマスから始めるセーブを作り、ランタイムで起動">ランタイムで試す</button>
+  <button id="m-web" title="保存したファイルを焼いてブラウザ版の Family mruby に書き込み、タイトルから起動 (別のタブ)">ブラウザで試す</button>
+  <span class="spacer"></span>
+  <span id="dirty"></span>
+  <button id="m-open" title="別のゲームを開く (このゲームの隣か apps/ の)">開く</button>
+  <button id="m-new" title="rd_engine で動く新しいゲームを作る (apps/ID)">新しいゲーム</button>
+</div>
+<div id="tabs">
+  <button class="tab active" data-tab="map">地図</button>
+  <button class="tab" data-tab="events">イベント</button>
+  <button class="tab" data-tab="db">データベース</button>
+  <button class="tab" data-tab="balance">戦闘バランス</button>
+  <button class="tab" data-tab="tiles">タイルと絵</button>
+  <button class="tab" data-tab="settings">ゲームの設定</button>
+</div>
+<div id="toolbar">
+  <label>地図 <select id="map-select"></select></label>
+  <button id="map-new" title="新しい地図を作る (src/maps/NAME.txt と game.json の maps)">+ 地図</button>
+  <button id="map-rename" title="この地図の名前を変える (ファイル・game.json・この地図への出口や warp も)">名前</button>
+  <button id="map-resize" title="この地図の大きさを変える (右と下で足す・削る)">大きさ</button>
+  <button id="map-delete" title="この地図を消す (この地図へ来る道が無いときだけ)">消す</button>
+  <span class="sep"></span>
+  <button class="tool active" data-tool="pen" title="塗る (B)">塗る</button>
+  <button class="tool" data-tool="rect" title="四角で塗る (R)">四角</button>
+  <button class="tool" data-tool="fill" title="塗りつぶし (F)">塗りつぶし</button>
+  <button class="tool" data-tool="pick" title="スポイト (I)">スポイト</button>
+  <button class="tool" data-tool="exit" title="出口 (E)">出口</button>
+  <button class="tool" data-tool="move" title="物を動かす (M)">動かす</button>
+  <button class="tool" data-tool="area" title="「敵が出る」の範囲をドラッグで決める (A)">範囲</button>
+  <span class="sep"></span>
+  <span class="hint">リージョン</span>
+  <select id="region-num" title="塗るリージョンの番号 (encounter region: と player.region が読む)">
+    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+  </select>
+  <button class="tool" data-tool="rpen" title="リージョンを塗る (G)">塗る</button>
+  <button class="tool" data-tool="rrect" title="リージョンを四角で塗る">四角</button>
+  <button class="tool" data-tool="rfill" title="リージョンの塗りつぶし: 押したマスと同じタイルで同じリージョンのつながったマス">塗りつぶし</button>
+  <button class="tool" data-tool="rerase" title="リージョンを消す (なぞったマスを 0 に)">消す</button>
+  <span class="sep"></span>
+  <button id="undo" title="元に戻す (Ctrl+Z)">戻す</button>
+  <button id="redo" title="やり直す (Ctrl+Y)">やり直す</button>
+  <span class="sep"></span>
+  <label>拡大 <select id="zoom"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option><option value="4">4x</option></select></label>
+  <label><input type="checkbox" id="show-grid"> 格子</label>
+  <label><input type="checkbox" id="show-block"> 通れない</label>
+  <label><input type="checkbox" id="show-objects" checked> 物と名前の場所</label>
+  <label><input type="checkbox" id="show-areas"> 敵の範囲</label>
+  <label><input type="checkbox" id="show-regions"> リージョン</label>
+  <span class="hint">右クリック: ここに…</span>
+</div>
+<div id="main">
+  <div id="palette-pane" class="window">
+    <div class="wtitle">タイル <span id="tileset-name"></span></div>
+    <div id="palette"></div>
+    <div id="char-info"></div>
+  </div>
+  <div id="map-pane" class="window">
+    <div class="wtitle" id="map-title">地図</div>
+    <div id="map-scroll"><canvas id="map"></canvas></div>
+  </div>
+  <div id="side-pane" class="window">
+    <div class="wtitle">マス</div>
+    <div id="cell-info">マスを選んでください</div>
+    <div class="wtitle">出口</div>
+    <div id="exit-panel"></div>
+    <div class="wtitle">端から出る (edge)</div>
+    <div id="edge-panel"></div>
+    <div class="wtitle">行き先と来る道</div>
+    <div id="way-panel"></div>
+    <div class="wtitle">名前の場所</div>
+    <div id="places-panel"></div>
+    <div class="wtitle">敵が出る (範囲・リージョン)</div>
+    <div id="enc-panel"></div>
+    <div class="wtitle">選んだマスから試す</div>
+    <div id="try-panel">
+      <label>レベル <input id="try-level" type="number" min="1" max="99" value="1"></label>
+      <label>向き <select id="try-dir"><option>down</option><option>up</option><option>left</option><option>right</option></select></label>
+      <label>フラグ <input id="try-flags" placeholder="quest,..."></label>
+      <label>持ち物 <input id="try-items" placeholder="上薬草,..."></label>
+      <div><button id="try-web-here" title="選んだマスから始めるセーブをブラウザ版の /home に置き、続きから起動 (ブラウザ版にあったセーブは .work/rpg_editor/saves/ に残す)">ブラウザ版でここから</button>
+      <span class="hint">ランタイムは上の「ランタイムで試す」</span></div>
+    </div>
+  </div>
+</div>
+<div id="db-toolbar" class="hidden">
+  <span id="db-tables"></span>
+  <span class="sep"></span>
+  <button id="db-add" title="選んだ行の下に足す">足す</button>
+  <button id="db-copy" title="選んだ行を写して下に足す">写す</button>
+  <button id="db-del" title="使われていなければ消す">消す</button>
+  <button id="db-up" title="上へ">↑</button>
+  <button id="db-down" title="下へ">↓</button>
+  <span class="sep"></span>
+  <button id="db-reload" title="ファイルから読み直す">読み直す</button>
+</div>
+<div id="db-main" class="hidden">
+  <div id="db-table-pane" class="window">
+    <div class="wtitle" id="db-title">データベース</div>
+    <div id="db-scroll"><table id="db-grid"></table></div>
+  </div>
+  <div id="db-side" class="window">
+    <div class="wtitle">行</div>
+    <div id="db-form">行を選んでください</div>
+    <div class="wtitle">使っている所</div>
+    <div id="db-uses"></div>
+    <div id="db-chart">
+      <div class="wtitle" id="db-chart-title">伸び</div>
+      <div class="frow"><label>経験値の表</label><input id="db-levels" class="wide"></div>
+      <div id="db-charts"></div>
+      <table id="db-level-table"></table>
+    </div>
+  </div>
+</div>
+<div id="ev-toolbar" class="hidden">
+  <span id="ev-map-name"></span>
+  <button id="ev-common" title="scenario/events/common.rb: どのイベントからも呼べるメソッド (def)">common.rb を開く</button>
+  <span class="sep"></span>
+  <select id="ev-add" title="選んだマスに置く (地図の設定は地図ごと)">
+    <option value="">+ 物を足す</option>
+    <option value="person">人</option><option value="chest">宝箱</option><option value="search">調べる場所</option>
+    <option value="step">踏む場所</option><option value="encounter">敵が出る</option><option value="music">音楽</option>
+    <option value="outside">外への道</option><option value="arrive">着いたとき</option>
+    <option value="def">メソッド (def)</option>
+  </select>
+  <button id="ev-to-map" title="地図のタブでこの物の場所を見る">地図で見る</button>
+  <span class="sep"></span>
+  <button id="ev-reload" title="ファイルから読み直す">読み直す</button>
+  <span class="sep"></span>
+  <button id="ev-guide" title="イベントの書き方 (エンジンの doc/events.md): ブロックになる形の一覧">書き方</button>
+  <button id="ev-rename" title="フラグ・変数・この物の記録・名前の場所の名前を、使っている所ごと変える">名前を一括で変える</button>
+</div>
+<div id="ev-main" class="hidden">
+  <div id="ev-list-pane" class="window">
+    <div class="wtitle" id="ev-title">物</div>
+    <div id="ev-list"></div>
+  </div>
+  <div id="ev-body-pane" class="window">
+    <div class="wtitle" id="ev-body-title">中身</div>
+    <div id="ev-blocks"></div>
+  </div>
+  <div id="ev-side" class="window">
+    <div class="wtitle">属性</div>
+    <div id="ev-form"></div>
+    <div class="wtitle" id="ev-warn-title">はみ出し</div>
+    <div id="ev-warn"></div>
+    <div class="wtitle" id="ev-unread-title">読まれるだけの名前</div>
+    <div id="ev-unread"></div>
+  </div>
+</div>
+<div id="bl-toolbar" class="hidden">
+  <label>方針 <select id="bl-policy"></select></label>
+  <label>1 組 <input id="bl-runs" type="number" min="1" max="5000"> 回</label>
+  <label>種 <input id="bl-seed" type="number"></label>
+  <label title="出会う地方ごとに、回復なしで続けて戦う (道具は袋から使う)。0 で回さない">続けて <input id="bl-streak" type="number" min="0" max="50" value="0" style="width:4em"> 戦</label>
+  <button id="bl-run" title="見込みのある地方を全部回す">全部回す</button>
+  <button id="bl-stop" title="回しているのを止める" disabled>止める</button>
+  <progress id="bl-progress" value="0" max="1"></progress>
+  <span id="bl-state"></span>
+  <span class="sep"></span>
+  <button id="bl-reload" title="ファイルから読み直す">読み直す</button>
+  <span id="bl-file" class="hint"></span>
+</div>
+<div id="bl-main" class="hidden">
+  <div id="bl-left">
+    <div id="bl-places-pane" class="window">
+      <div class="wtitle">地方 (勝つ割合は出る組の割合で重み付け。手数はターンの数、残HP・MPは勝ったときの隊の残り)</div>
+      <div class="bl-scroll"><table id="bl-places" class="bl-grid"></table></div>
+    </div>
+    <div id="bl-groups-pane" class="window">
+      <div class="wtitle" id="bl-groups-title">敵の組</div>
+      <div class="bl-scroll"><table id="bl-groups" class="bl-grid"></table></div>
+    </div>
+  </div>
+  <div id="bl-side" class="window">
+    <div class="wtitle" id="bl-form-title">着いたときの見込み</div>
+    <div id="bl-form"></div>
+    <div class="wtitle">仲間の伸び (線、装備なし) と地方の敵 (横棒、● 道中 ◆ 戦い)
+      <select id="bl-stat"><option value="power">攻撃</option><option value="armor">守り</option><option value="hp">HP</option><option value="speed">速さ</option></select></div>
+    <div><canvas id="bl-chart" width="440" height="330"></canvas></div>
+  </div>
+</div>
+<div id="tl-toolbar" class="hidden">
+  <span id="tl-parts">
+    <button data-part="tiles" class="active">タイル</button>
+    <button data-part="looks">人</button>
+    <button data-part="monsters">モンスター</button>
+    <button data-part="files">素材と CREDITS</button>
+  </span>
+  <span class="sep"></span>
+  <label id="tl-set-label">タイルセット <select id="tl-set"></select></label>
+  <span class="sep"></span>
+  <button id="tl-reload" title="ファイルから読み直す">読み直す</button>
+  <span class="hint">保存の後「焼く」で地図と絵が作り直される。ピクセルは描かない (素材の PNG から選ぶ)</span>
+</div>
+<div id="tl-main" class="hidden">
+  <div id="tl-tiles" class="tl-part">
+    <div id="tl-table-pane" class="window">
+      <div class="wtitle"><span id="tl-title">タイル</span>
+        <button id="tl-add" title="選んだ行の下に足す (空いている文字で)">足す</button>
+        <button id="tl-copy" title="選んだ行を写して下に足す">写す</button>
+        <button id="tl-del" title="地図で使っていなければ消す (もう一度で戻す)">消す</button></div>
+      <div id="tl-error" class="error"></div>
+      <div class="tl-scroll"><table id="tl-grid" class="bl-grid"></table></div>
+      <div class="tl-lines"><b>素材 (art)</b> <span id="tl-arts"></span> <button id="tl-add-art" class="mini">+ 素材</button></div>
+      <div class="tl-lines"><b>形の仲間 (kin)</b> <span id="tl-kins"></span> <button id="tl-add-kin" class="mini">+ kin</button></div>
+    </div>
+    <div id="tl-sheet-pane" class="window">
+      <div class="wtitle"><span id="tl-sheet-title">素材</span>
+        <select id="tl-zoom"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></div>
+      <div class="tl-scroll dark"><canvas id="tl-sheet"></canvas></div>
+    </div>
+    <div id="tl-side" class="window">
+      <div class="wtitle">行</div>
+      <div id="tl-form"></div>
+    </div>
+  </div>
+  <div id="tl-looks" class="tl-part hidden">
+    <div class="window wide-pane">
+      <div class="wtitle">人 (game.json の looks。並びが chars.png の行、art/characters/ の素材を bake_gfx.rb が同じ形で切る)
+        <select id="tl-look-add"></select></div>
+      <div id="tl-looks-list" class="tl-scroll"></div>
+    </div>
+  </div>
+  <div id="tl-monsters" class="tl-part hidden">
+    <div class="window wide-pane">
+      <div class="wtitle">モンスターの絵 (monsters.json の pic・big。並び・強さはデータベースで)</div>
+      <div class="tl-scroll"><table id="tl-mon-grid" class="bl-grid"></table></div>
+    </div>
+    <div class="window" id="tl-mon-side">
+      <div class="wtitle" id="tl-mon-pick-title">絵</div>
+      <div id="tl-mon-pics" class="tl-scroll"></div>
+    </div>
+  </div>
+  <div id="tl-files" class="tl-part hidden">
+    <div class="window wide-pane">
+      <div class="wtitle">素材 (art/ の PNG) と art/CREDITS.md</div>
+      <div class="tl-scroll"><table id="tl-files-grid" class="bl-grid"></table></div>
+    </div>
+    <div class="window" id="tl-af">
+      <div class="wtitle">素材を足す / CREDITS に書く</div>
+      <div class="frow"><label>PNG</label><input type="file" id="tl-af-file" accept="image/png" multiple></div>
+      <div class="frow"><label>置き場</label><input id="tl-af-path" list="tl-af-dirs" class="wide" placeholder="monsters/m57.png (DIR/NAME.png)、何枚もなら monsters/ (DIR/)"></div>
+      <datalist id="tl-af-dirs"></datalist>
+      <div class="frow"><label>素材の名前</label><input id="tl-af-asset" class="wide" placeholder="16x16 Puny World Tileset"></div>
+      <div class="frow"><label>作者</label><input id="tl-af-author" class="wide"></div>
+      <div class="frow"><label>出典 (URL)</label><input id="tl-af-source" class="wide" placeholder="https://opengameart.org/..."></div>
+      <div class="frow"><label>ライセンス</label><input id="tl-af-license" value="CC0"></div>
+      <div class="gs-note">CC0 の素材だけ足せる (このゲームの絵は誰でも使えるように CC0 で揃えている)。CC0 でないものは足せない。
+        PNG を選ばずに置き場だけ書くと、もうある素材の CREDITS の行だけを書く</div>
+      <div class="frow"><label></label><button id="tl-af-add">足す</button></div>
+    </div>
+  </div>
+</div>
+<div id="gs-toolbar" class="hidden">
+  <button id="gs-reload" title="ファイルから読み直す">読み直す</button>
+  <span class="hint">game.json と .app.toml は変えた所だけを書き直す</span>
+</div>
+<div id="gs-main" class="hidden">
+  <div class="window wide-pane">
+    <div class="wtitle" id="gs-game-title">ゲーム</div>
+    <div id="gs-game" class="tl-scroll pad"></div>
+  </div>
+  <div class="window" id="gs-side">
+    <div class="wtitle" id="gs-toml-title">ストア</div>
+    <div id="gs-toml" class="pad"></div>
+    <div class="wtitle">音楽 (scenario/sounds)</div>
+    <div id="gs-music" class="pad"></div>
+    <div class="wtitle" id="gs-warn-title">はみ出し</div>
+    <div id="gs-warn" class="pad"></div>
+    <div class="wtitle">出す前の確認 <button id="gs-prestore" class="mini" title="validate・絵・版・説明・依存・素材・焼いたもの">確かめる</button></div>
+    <div id="gs-pre" class="pad"><span class="hint">App Store に出す前に足りないものを一覧にする (出すこと自体はしない)</span></div>
+  </div>
+</div>
+<datalist id="ev-flags"></datalist>
+<datalist id="ev-people"></datalist>
+<datalist id="ev-vars"></datalist>
+<datalist id="ev-selfs"></datalist>
+<datalist id="db-spell-names"></datalist>
+<dialog id="names-dialog">
+  <div class="wtitle">名前を一括で変える</div>
+  <div class="frow"><label>種類</label><select id="names-kind">
+    <option value="flag">フラグ (flags)</option><option value="var">変数 (vars)</option>
+    <option value="self">この物の記録 (me.self)</option><option value="place">名前の場所</option>
+    <option value="method">メソッド (common.rb)</option></select></div>
+  <div class="frow"><label>今の名前</label><select id="names-from"></select></div>
+  <div class="frow"><label>新しい名前</label><input id="names-to" placeholder="a-z, 0-9, _"></div>
+  <div class="hint">次に、書き換える行の一覧が出ます。確かめてから書き換えます。</div>
+  <div class="dlg-buttons"><button id="names-next">一覧を出す</button> <button id="names-cancel">やめる</button></div>
+</dialog>
+<dialog id="rename-dialog">
+  <div class="wtitle" id="rename-title">名前を変える</div>
+  <div id="rename-notes"></div>
+  <div id="rename-list"></div>
+  <div class="dlg-buttons"><button id="rename-ok">この通りに書き換える</button> <button id="rename-cancel">やめる</button></div>
+</dialog>
+<div id="log-pane" class="window">
+  <div class="wtitle">結果 <button id="log-clear">消す</button></div>
+  <pre id="log"></pre>
+</div>
+<div id="statusbar"><span id="status"></span><span class="spacer"></span><span id="pos"></span></div>
+<script src="app.js"></script>
+<script src="db.js"></script>
+<script src="events.js"></script>
+<script src="balance.js"></script>
+<script src="tiles.js"></script>
+<script src="settings.js"></script>
+<script src="places.js"></script>
+</body>
+</html>

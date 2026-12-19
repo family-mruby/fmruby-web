@@ -1,0 +1,296 @@
+Copyright (c) 2026 mruby developers
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+Additional Licenses
+
+Due to the reason that you chose additional mruby packages (GEMS),
+please check the following additional licenses too:
+
+GEM: mruby-io
+Copyright (c) 2026 Internet Initiative Japan Inc., mruby developers
+License: MIT
+
+GEM: mruby-task
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: picoruby-mruby
+Copyright (c) 2026 HASUMI Hitoshi
+License: ["MIT", "Apache-2.0", "BSD-3-Clause", "BSD"]
+
+GEM: picoruby-aot
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: mruby-dir
+Copyright (c) 2026 Internet Initiative Japan Inc., Kevlin Henney
+License: MIT and MIT-like license
+
+GEM: mruby-proc-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-method
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-error
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: picoruby-env
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-yaml
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-crc
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: mruby-pack
+Copyright (c) 2026 Internet Initiative Japan Inc., mruby developers
+License: MIT
+
+GEM: picoruby-dfu
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: mruby-random
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-random-urandom
+Copyright (c) 2026 Akira Matsuda, mruby developers
+License: MIT
+
+GEM: picoruby-random
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-base16
+Copyright (c) 2026 Ryo Kajiwara
+License: MIT
+
+GEM: picoruby-base64
+Copyright (c) 2026 Ryo Kajiwara
+License: MIT
+
+GEM: picoruby-json
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-sandbox
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-require
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-io-console
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-machine
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-picorubyvm
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-benchmark
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: mruby-binding
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-compiler
+Copyright (c) 2026 mruby and PicoRuby developers
+License: MIT
+
+GEM: mruby-eval
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: picoruby-marshal
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: mruby-data
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-toplevel-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-object-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-numeric-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-kernel-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-string-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-encoding
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-array-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-hash-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-sprintf
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-objectspace
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-metaprog
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-math
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-fiber
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-enum-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-enumerator
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-enum-lazy
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-bigint
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-symbol-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-regexp
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: picoruby-mbedtls
+Copyright (c) 2026 HASUMI Hitoshi, Ryo Kajiwara
+License: MIT
+
+GEM: picoruby-jwt
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-time
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-midibase
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-wasm
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-indexeddb
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-markdown
+Copyright (c) 2026 hasumikin
+License: MIT
+
+GEM: picoruby-drb
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-sqlite3
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: mruby-struct
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-class-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-compar-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-range-ext
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: mruby-catch
+Copyright (c) 2026 mruby developers
+License: MIT
+
+GEM: picoruby-digest
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-uri
+Copyright (c) 2026 HASUMI Hitoshi
+License: MIT
+
+GEM: picoruby-zlib
+Copyright (c) 2026 Family mruby
+License: MIT
+
+GEM: picoruby-cruby-compat
+Copyright (c) 2026 Family mruby
+License: MIT
+
+GEM: picoruby-prism-ast
+Copyright (c) 2026 Family mruby
+License: MIT

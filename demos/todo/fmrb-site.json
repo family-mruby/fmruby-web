@@ -1,0 +1,17 @@
+{
+  "name": "todo",
+  "prefixes": [
+    "/app/"
+  ],
+  "bundles": [
+    "fmrb-web/env.bundle",
+    "todo.bundle"
+  ],
+  "boot": "$LOAD_PATH << \"/gems/erb/lib\"\n$LOAD_PATH << \"/gems/rack/lib\"\n",
+  "open": null,
+  "config": {
+    "mode": "rack",
+    "config_ru": "/rack/config.ru",
+    "data": "/rack/data"
+  }
+}

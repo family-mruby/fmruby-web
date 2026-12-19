@@ -1,0 +1,9 @@
+{
+  "spells": [
+    {"name": "イヤシ", "who": "seri", "level": 1, "mp": 3, "kind": "heal", "range": [25, 35], "field": true},
+    {"name": "ヒノコ", "who": "seri", "level": 2, "mp": 2, "kind": "hurt", "range": [8, 12]},
+    {"name": "ホシビ", "who": "seri", "level": 6, "mp": 5, "kind": "hurt", "range": [14, 20]},
+    {"name": "闇の息", "kind": "hurt", "range": [5, 9], "all": true, "line": "は冷たい闇を吐いた！"},
+    {"name": "眠りの粉", "kind": "sleep", "all": true, "line": "は眠りの粉をまき散らした！", "chance": 30}
+  ]
+}

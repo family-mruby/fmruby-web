@@ -1,0 +1,15 @@
+{
+  "items": [
+    {"name": "薬草", "kind": "tool", "price": 8, "heal": 30},
+    {"name": "井戸の鍵", "kind": "key"},
+    {"name": "星のかけら", "kind": "key"},
+    {"name": "上薬草", "kind": "tool", "price": 30, "heal": 70},
+
+    {"name": "棍棒", "kind": "weapon", "price": 30, "power": 4, "who": ["hero", "seri"]},
+    {"name": "木の杖", "kind": "weapon", "price": 25, "power": 3, "who": ["seri"]},
+    {"name": "銅の剣", "kind": "weapon", "price": 70, "power": 9, "who": ["hero"]},
+    {"name": "布の服", "kind": "armor", "price": 10, "armor": 2, "who": ["hero", "seri"]},
+    {"name": "旅人の服", "kind": "armor", "price": 45, "armor": 4, "who": ["seri"]},
+    {"name": "皮の鎧", "kind": "armor", "price": 55, "armor": 5, "who": ["hero"]}
+  ]
+}

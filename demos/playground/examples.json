@@ -1,0 +1,62 @@
+{
+  "examples": [
+    {
+      "id": "hello",
+      "command": "rackup",
+      "label": {
+        "en": "Hello (a lambda)",
+        "ja": "Hello (lambda 1 つ)"
+      },
+      "files": {
+        "config.ru": "# The smallest Rack app: a lambda that takes the env and returns\n# [status, headers, body]. Change the text and press Run.\nrun lambda { |env|\n  html = <<~HTML\n    <h1>Hello from config.ru</h1>\n    <p>#{env[\"REQUEST_METHOD\"]} #{env[\"PATH_INFO\"]} (SCRIPT_NAME: #{env[\"SCRIPT_NAME\"]})</p>\n    <p>Ruby #{RUBY_VERSION} (#{RUBY_ENGINE})</p>\n  HTML\n  [200, { \"content-type\" => \"text/html; charset=utf-8\" }, [html]]\n}\n"
+      }
+    },
+    {
+      "id": "use",
+      "command": "rackup",
+      "label": {
+        "en": "use and map (middleware)",
+        "ja": "use と map (ミドルウェア)"
+      },
+      "files": {
+        "config.ru": "# Middleware with `use`: each wraps the app below it. Stamp is our own;\n# Rack::ETag and Rack::ContentLength come with rack. `map` hands a path to\n# another app.\nclass Stamp\n  def initialize(app, label)\n    @app = app\n    @label = label\n  end\n\n  def call(env)\n    status, headers, body = @app.call(env)\n    headers[\"x-stamp\"] = @label\n    [status, headers, body]\n  end\nend\n\nuse Stamp, \"made by Stamp\"\nuse Rack::ETag\nuse Rack::ContentLength\n\nmap \"/api\" do\n  run ->(env) { [200, { \"content-type\" => \"application/json\" }, ['{\"path\":\"' + env[\"PATH_INFO\"] + '\"}']] }\nend\n\nrun lambda { |env|\n  html = <<~HTML\n    <h1>use and map</h1>\n    <p>Look at the headers of this page: x-stamp, etag, content-length\n      (in the playground: \"Send a request\" under this frame; with rackup: curl -i http://localhost:9292/).</p>\n    <p><a href=\"api/hello\">api/hello</a> goes to the app under map \"/api\".</p>\n  HTML\n  [200, { \"content-type\" => \"text/html; charset=utf-8\" }, [html]]\n}\n"
+      }
+    },
+    {
+      "id": "static",
+      "command": "rackup",
+      "label": {
+        "en": "public/ with Rack::Static",
+        "ja": "public/ を Rack::Static で"
+      },
+      "files": {
+        "config.ru": "# Files of public/ handed out by Rack::Static; anything else goes to the app.\nuse Rack::Static, urls: [\"/css\", \"/index.html\"], root: \"public\"\n\nrun lambda { |env|\n  [302, { \"location\" => \"index.html\" }, []]\n}\n",
+        "public/css/site.css": "body { font-family: sans-serif; background: #eef4fb; }\nh1 { color: #2b5ea7; }\n",
+        "public/index.html": "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>Static</title>\n<link rel=\"stylesheet\" href=\"css/site.css\"></head>\n<body><h1>public/index.html</h1>\n<p>This file and css/site.css come from public/ through Rack::Static.</p></body></html>\n"
+      }
+    },
+    {
+      "id": "sinatra",
+      "command": "ruby app.rb",
+      "label": {
+        "en": "Sinatra in 4 lines",
+        "ja": "Sinatra の 4 行"
+      },
+      "files": {
+        "app.rb": "require 'sinatra'\n\nget '/' do\n  'Hello world!'\nend\n"
+      }
+    },
+    {
+      "id": "httpd",
+      "command": "ruby -run -e httpd .",
+      "label": {
+        "en": "ruby -run -e httpd .",
+        "ja": "ruby -run -e httpd ."
+      },
+      "files": {
+        "hello.txt": "Hello from hello.txt.\n",
+        "index.html": "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>httpd</title></head>\n<body><h1>ruby -run -e httpd .</h1>\n<p>Ruby's one-line web server (un.rb's httpd, on WEBrick) handing out this folder.</p>\n<p><a href=\"hello.txt\">hello.txt</a></p></body></html>\n"
+      }
+    }
+  ]
+}

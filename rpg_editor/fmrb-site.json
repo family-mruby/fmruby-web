@@ -1,0 +1,17 @@
+{
+  "name": "rpg_editor",
+  "prefixes": [
+    "/api/",
+    "/guide"
+  ],
+  "bundles": [
+    "fmrb-web/env.bundle",
+    "rpg_editor.bundle"
+  ],
+  "boot": "$LOAD_PATH << \"/gems/chunky_png/lib\"\nrequire \"/rpg/tools/rpg_editor/web/entry.rb\"\n",
+  "open": "RpgEditor::Web.open(%s)",
+  "config": {
+    "studio": "../studio/",
+    "registry": "https://raw.githubusercontent.com/family-mruby/family-mruby-apps/main/registry.json"
+  }
+}

@@ -1,0 +1,31 @@
+app_handle_name = "rpg_demo"
+app_screen_name = "RPG Demo"
+app_screen_name_ja = "RPGデモ"
+default_window_mode = "fullscreen"
+large_memory = 1
+# Map events are compiled (eval) as the party enters a map: the compiler
+# recurses on the C stack, more than the default 16 KB holds.
+task_stack_kb = 32
+
+# Keys the store reads.
+app_id = "rpg_demo"
+app_version = "2.0.0"
+app_author = "Family mruby"
+app_description = "The Waking Dragon: a short original RPG. Travel the field, a town, a castle and two caves with up to four companions, and seal the dragon (30-60 min)"
+app_description_ja = "竜の封印: フィールド・町・城・洞穴2つを4人までの仲間と旅して、竜を封じる短いRPG (30〜60分)"
+app_category = "development"
+app_env = ["modern"]
+app_min_width = 426
+app_min_height = 240
+app_requires = ["rd_engine"]
+app_requires_min = { rd_engine = "1.1.0" }
+app_min_os = "3.5.2"
+app_license = "MIT"
+app_source = "https://github.com/family-mruby/family-mruby-apps"
+# Needs a Family mruby release after 3.5.3 (sprite source_rect= and z=, extra canvases,
+# TileMap.from_bytes; and a store that knows app_requires_min, which 3.5.3's does not):
+# until then a store lists it only with Show apps in development on.
+# On that release: app_min_os to it, and this line out (doc/plan.md; rd_engine's too).
+stage = "dev"
+# The engine is rd_engine (app_requires); scenario/src/ (the maps' sources) stays on the PC.
+app_files = ["scenario/game.json", "scenario/members.json", "scenario/monsters.json", "scenario/items.json", "scenario/spells.json", "scenario/maps/", "scenario/gfx/", "scenario/events/", "scenario/sounds/"]

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The config.ru playground - fmruby-web development build</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../demo.css">
+<script src="../lang.js"></script>
+</head>
+<body>
+<main class="wide" style="max-width: 96rem">
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">config.ru の遊び場</span><span lang="en">The config.ru playground</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
+  <p>
+    <span lang="ja">左で config.ru (と public/ などのファイル) を書いて「動かす」(Ctrl+Enter) を押すと、右にそのアプリのページが出ます。
+      押すたびに新しい VM で読み直します。下のコマンドは手元の CRuby で同じものを動かすコマンドです (<code>rackup</code> か <code>ruby ...</code> に書き換えられます)。</span>
+    <span lang="en">Write a config.ru (and files such as public/) on the left and press Run (Ctrl+Enter): the app's page appears on the right.
+      Each run reads it again in a fresh VM. The command below is what runs the same on CRuby (<code>rackup</code> or <code>ruby ...</code>; you may change it).</span>
+  </p>
+  <div class="split">
+    <section>
+      <div class="bar">
+        <label><span lang="ja">例: </span><span lang="en">Example: </span><select id="example"></select></label>
+        <button id="restore"><span lang="ja">例に戻す</span><span lang="en">Restore the example</span></button>
+      </div>
+      <div class="files" id="files"></div>
+      <textarea id="code" class="code" spellcheck="false" aria-label="file"></textarea>
+      <div class="bar">
+        <span>$</span><input id="command" class="command" aria-label="command" spellcheck="false">
+        <button id="run" class="play"><span lang="ja">動かす</span><span lang="en">Run</span></button>
+      </div>
+      <div class="bar">
+        <button id="addfile"><span lang="ja">ファイルを足す</span><span lang="en">Add a file</span></button>
+        <button id="rmfile"><span lang="ja">このファイルを外す</span><span lang="en">Remove this file</span></button>
+      </div>
+    </section>
+    <section>
+      <div class="bar">
+        <span id="state" class="state">starting</span>
+        <a id="open" href="#" target="_blank" hidden><span lang="ja">別のタブで開く</span><span lang="en">Open in a tab</span></a>
+      </div>
+      <iframe id="frame" class="frame" title="the app"></iframe>
+      <div class="bar">
+        <select id="method" aria-label="method"><option>GET</option><option>POST</option><option>HEAD</option><option>PUT</option><option>DELETE</option></select>
+        <input id="path" class="command" value="/" aria-label="path" spellcheck="false">
+        <button id="send"><span lang="ja">要求を送る</span><span lang="en">Send a request</span></button>
+      </div>
+      <pre id="response" class="log response" aria-live="polite"></pre>
+      <details><summary><span lang="ja">VM のログ</span><span lang="en">The VM's log</span></summary><pre id="log" class="log"></pre></details>
+    </section>
+  </div>
+  <section class="about">
+  <h2><span lang="ja">動いているもの</span><span lang="en">What runs here</span></h2>
+  <p>
+    <span lang="ja">本物の rack 3.2.9・Sinatra 4.2.2・WEBrick 1.9.2 が、PicoRuby の wasm の中で、上流のソースのまま動いています。
+      ページの要求は Service Worker が受け取り、このタブの Web Worker の中の Ruby (PicoRuby の VM) に渡します。サーバはありません。</span>
+    <span lang="en">The real rack 3.2.9, Sinatra 4.2.2 and WEBrick 1.9.2 run inside PicoRuby's wasm, their upstream source unchanged.
+      A Service Worker takes the page's requests and hands them to Ruby (PicoRuby's VM) in a Web Worker of this tab. There is no server.</span>
+  </p>
+  <h2><span lang="ja">できないこと</span><span lang="en">What it cannot do</span></h2>
+  <ul>
+    <li><span lang="ja">要求は 1 つずつ処理します (VM が 1 つなので、時間のかかる要求の間はほかが待ちます)</span>
+      <span lang="en">Requests are answered one at a time (one VM: a slow request makes the others wait)</span></li>
+    <li><span lang="ja">少しずつ返す応答 (チャンク・Server-Sent Events) は、全部できてから一度に返ります</span>
+      <span lang="en">A response sent bit by bit (chunked, Server-Sent Events) arrives all at once, when it is complete</span></li>
+    <li><span lang="ja">動くのはこのタブの中だけです。ほかの PC やスマートフォンからは見えません (ネットワークのサーバではありません)</span>
+      <span lang="en">It works only inside this tab; no other PC or phone can reach it (it is not a server on the network)</span></li>
+    <li><span lang="ja">セッションと Cookie は使えません (Service Worker の応答に Set-Cookie を付けられないため)</span>
+      <span lang="en">No sessions or cookies (a Service Worker's response cannot carry Set-Cookie)</span></li>
+    <li><span lang="ja"><code>/</code> から始まる絶対パスでアプリ自身を指すと、このサイトの外に出ます。相対パスか、Rack の SCRIPT_NAME (Sinatra の <code>url</code>・<code>to</code>) で書いてください</span>
+      <span lang="en">An absolute path starting with <code>/</code> to the app itself leaves this site: use a relative path, or Rack's SCRIPT_NAME (Sinatra's <code>url</code>, <code>to</code>)</span></li>
+    <li><span lang="ja">PC のブラウザだけで試しています</span>
+      <span lang="en">Tried in browsers on a PC only</span></li>
+  </ul>
+</section>
+
+</main>
+<script type="module" src="../playground.js"></script>
+</body>
+</html>

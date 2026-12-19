@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Play (fmruby-web development build)</title>
+<link rel="stylesheet" href="../style.css">
+<script src="../lang.js"></script>
+</head>
+<body>
+<main>
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">遊ぶ</span><span lang="en">Play</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">開発版の入口へ</span><span lang="en">Back to the entry</span></a></p>
+  <p>
+    <span lang="ja">押すと、ブラウザ版の Family mruby (studio) が新しいタブで開き、ゲームを受け取って起動します。
+      開いたタブのまま、ゲームが起動するまでしばらく待ってください (初めてのときは studio の読み込みに少しかかります)。</span>
+    <span lang="en">Press one: the browser build of Family mruby (the studio) opens in a new tab, takes the game and starts it.
+      Stay on that tab and wait a little until the game starts (the studio takes a moment to load the first time).</span>
+  </p>
+  <p class="note">
+    <span lang="ja">今はパソコンのブラウザだけで遊べます。</span>
+    <span lang="en">For now this works only in a browser on a PC.</span>
+  </p>
+  <div id="games" class="cards"></div>
+  <h2><span lang="ja">進み具合</span><span lang="en">Progress</span></h2>
+  <div id="log" aria-live="polite"></div>
+  <p class="muted">
+    <span lang="ja">ゲームは studio の /app/usr/ に入り、セーブは /home に残ります (公式の studio と同じ保存域)。</span>
+    <span lang="en">The game goes into the studio's /app/usr/ and its saves stay in /home (the same storage as the official studio).</span>
+  </p>
+</main>
+<script src="play.js"></script>
+</body>
+</html>

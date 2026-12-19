@@ -1,0 +1,19 @@
+{
+  "spells": [
+    {"name": "ヒバナ", "who": "mina", "level": 1, "mp": 2, "kind": "hurt", "range": [7, 11]},
+    {"name": "ネムレ", "who": "mina", "level": 3, "mp": 3, "kind": "sleep", "all": true, "chance": 60},
+    {"name": "カエン", "who": "mina", "level": 6, "mp": 5, "kind": "hurt", "all": true, "range": [10, 16]},
+    {"name": "イヤシ", "who": "rita", "level": 1, "mp": 3, "kind": "heal", "range": [25, 35], "field": true},
+    {"name": "ドクケシ", "who": "rita", "level": 2, "mp": 2, "kind": "cure", "field": true},
+    {"name": "ヌケミチ", "who": "rita", "level": 4, "mp": 4, "kind": "exit", "field": true, "battle": false},
+    {"name": "カエリミチ", "who": "rita", "level": 6, "mp": 6, "kind": "home", "field": true, "battle": false},
+    {"name": "イヤシノワ", "who": "rita", "level": 9, "mp": 9, "kind": "heal", "all": true, "range": [30, 45], "field": true},
+    {"name": "イカズチ", "who": "mina", "level": 10, "mp": 8, "kind": "hurt", "range": [36, 48]},
+
+    {"name": "噛みつき", "kind": "poison", "chance": 50, "line": "は毒の牙で噛みついた！"},
+    {"name": "眠りの粉", "kind": "sleep", "all": true, "chance": 35, "line": "は眠りの粉を撒き散らした！"},
+    {"name": "火の息", "kind": "hurt", "all": true, "range": [16, 24], "line": "は火を吐いた！"},
+    {"name": "地響き", "kind": "hurt", "all": true, "range": [8, 14], "line": "は地面を揺らした！"},
+    {"name": "治す", "kind": "heal", "range": [15, 25], "line": "は傷を舐めた！"}
+  ]
+}

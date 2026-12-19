@@ -1,0 +1,28 @@
+{
+  "name": "webrick",
+  "prefixes": [
+    "/app/"
+  ],
+  "bundles": [
+    "fmrb-web/env.bundle",
+    "webrick.bundle"
+  ],
+  "boot": "$LOAD_PATH << \"/gems/ruby/lib\"\n$LOAD_PATH << \"/gems/erb/lib\"\n$LOAD_PATH << \"/gems/webrick/lib\"\n",
+  "open": null,
+  "config": {
+    "mode": "program",
+    "env": {
+      "HOME": "/rack"
+    },
+    "programs": [
+      "public_html.rb",
+      "mount_proc.rb",
+      "servlet.rb"
+    ],
+    "sources": {
+      "public_html.rb": "# WEBrick 1.9.2's own example, not one letter changed: a server that hands\n# out the files of ~/public_html (WEBrick::HTTPServlet::FileHandler, mounted\n# by :DocumentRoot). Each part between \"from\" and \"end\" is copied from the\n# documentation of the webrick gem 1.9.2 (the file and section named).\n#\n#   HOME=$PWD ruby public_html.rb     (CRuby: ~ is this directory; http://localhost:8000/)\n\n# --- from lib/webrick.rb, \"Starting an HTTP server\" (also README.md, \"Usage\")\nrequire 'webrick'\n\nroot = File.expand_path '~/public_html'\nserver = WEBrick::HTTPServer.new :Port => 8000, :DocumentRoot => root\n# --- end\n\n# --- from lib/webrick.rb, \"Starting an HTTP server\"\ntrap 'INT' do server.shutdown end\n\nserver.start\n# --- end\n",
+      "mount_proc.rb": "# WEBrick 1.9.2's own example, not one letter changed: a block answering\n# every request (mount_proc). Each part between \"from\" and \"end\" is copied\n# from the documentation of the webrick gem 1.9.2 (the file and section named).\n#\n#   HOME=$PWD ruby mount_proc.rb      (CRuby: http://localhost:8000/)\n\n# --- from lib/webrick.rb, \"Starting an HTTP server\" (also README.md, \"Usage\")\nrequire 'webrick'\n\nroot = File.expand_path '~/public_html'\nserver = WEBrick::HTTPServer.new :Port => 8000, :DocumentRoot => root\n# --- end\n\n# --- from lib/webrick.rb, \"Custom Behavior\"\nserver.mount_proc '/' do |req, res|\n  res.body = 'Hello, world!'\nend\n# --- end\n\n# --- from lib/webrick.rb, \"Starting an HTTP server\"\ntrap 'INT' do server.shutdown end\n\nserver.start\n# --- end\n",
+      "servlet.rb": "# WEBrick 1.9.2's own example, not one letter changed: a servlet (a\n# subclass of WEBrick::HTTPServlet::AbstractServlet) mounted beside the\n# files of ~/public_html. Each part between \"from\" and \"end\" is copied from\n# the documentation of the webrick gem 1.9.2 (the file and section named).\n# The documentation's next example (Configurable, \"Servlet Configuration\")\n# is left out: its text does not parse, in CRuby 3.4 nor in PicoRuby (a\n# %q{} literal followed by another string literal).\n#\n#   HOME=$PWD ruby servlet.rb         (CRuby: http://localhost:8000/simple)\n\n# --- from lib/webrick.rb, \"Starting an HTTP server\" (also README.md, \"Usage\")\nrequire 'webrick'\n\nroot = File.expand_path '~/public_html'\nserver = WEBrick::HTTPServer.new :Port => 8000, :DocumentRoot => root\n# --- end\n\n# --- from lib/webrick/httpservlet/abstract.rb, \"A Simple Servlet\"\nclass Simple < WEBrick::HTTPServlet::AbstractServlet\n  def do_GET request, response\n    status, content_type, body = do_stuff_with request\n\n    response.status = status\n    response['Content-Type'] = content_type\n    response.body = body\n  end\n\n  def do_stuff_with request\n    return 200, 'text/plain', 'you got a page'\n  end\nend\n# --- end\n\n# --- from lib/webrick/httpservlet/abstract.rb, \"A Simple Servlet\"\nserver.mount '/simple', Simple\n# --- end\n\n# --- from lib/webrick.rb, \"Starting an HTTP server\"\ntrap 'INT' do server.shutdown end\n\nserver.start\n# --- end\n"
+    }
+  }
+}

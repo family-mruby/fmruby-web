@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ruby web apps in the browser (fmruby-web development build)</title>
+<link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<main>
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">ブラウザの中の Ruby の Web アプリ</span><span lang="en">Ruby web apps in the browser</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">開発版の入口へ</span><span lang="en">Back to the entry</span></a></p>
+  <p>
+    <span lang="ja">Rack・Sinatra・WEBrick で書いた Web アプリが、このタブの中だけで動きます。どれも、同じファイルが手元の CRuby の
+      <code>rackup</code> や <code>ruby app.rb</code> でもそのまま動きます。</span>
+    <span lang="en">Web apps written with Rack, Sinatra and WEBrick, running inside this tab alone. Each is the same files that
+      CRuby runs with <code>rackup</code> or <code>ruby app.rb</code>.</span>
+  </p>
+  <p class="note">
+    <span lang="ja">開発版です。予告なく変わったり、消えたりします。</span>
+    <span lang="en">A development build: it may change or go away without notice.</span>
+  </p>
+  <div class="cards">
+    <a class="card" href="playground/">
+      <b><span lang="ja">config.ru の遊び場</span><span lang="en">The config.ru playground</span></b><br>
+      <span lang="ja">左で config.ru を書き、右でその場で動くページを見る。ミドルウェア (use)・Sinatra の 4 行・<code>ruby -run -e httpd .</code> の例も</span>
+      <span lang="en">Write a config.ru on the left and see the page it makes on the right. Examples of middleware (use), Sinatra in 4 lines and <code>ruby -run -e httpd .</code></span>
+    </a>
+    <a class="card" href="wiki/">
+      <b><span lang="ja">小さな Wiki (Sinatra)</span><span lang="en">A small wiki (Sinatra)</span></b><br>
+      <span lang="ja">ページの作成・編集・一覧。中身は Markdown のファイルで、このブラウザに残る</span>
+      <span lang="en">Create, edit and list pages. They are Markdown files, kept in this browser</span>
+    </a>
+    <a class="card" href="webrick/">
+      <b><span lang="ja">WEBrick の文書の例</span><span lang="en">WEBrick's documented examples</span></b><br>
+      <span lang="ja">WEBrick 1.9.2 の文書にある DocumentRoot (FileHandler)・mount_proc・servlet の例を、1 文字も変えずに</span>
+      <span lang="en">The examples in WEBrick 1.9.2's documentation (DocumentRoot with FileHandler, mount_proc, a servlet), not one letter changed</span>
+    </a>
+    <a class="card" href="todo/">
+      <b><span lang="ja">TODO の JSON API と画面</span><span lang="en">A TODO JSON API and its page</span></b><br>
+      <span lang="ja">素の Rack で書いた GET・POST・PATCH・DELETE の API と、それを fetch で呼ぶ 1 枚のページ</span>
+      <span lang="en">An API of GET, POST, PATCH and DELETE on plain Rack, and one page that calls it with fetch</span>
+    </a>
+  </div>
+  <section class="about">
+  <h2><span lang="ja">動いているもの</span><span lang="en">What runs here</span></h2>
+  <p>
+    <span lang="ja">本物の rack 3.2.9・Sinatra 4.2.2・WEBrick 1.9.2 が、PicoRuby の wasm の中で、上流のソースのまま動いています。
+      ページの要求は Service Worker が受け取り、このタブの Web Worker の中の Ruby (PicoRuby の VM) に渡します。サーバはありません。</span>
+    <span lang="en">The real rack 3.2.9, Sinatra 4.2.2 and WEBrick 1.9.2 run inside PicoRuby's wasm, their upstream source unchanged.
+      A Service Worker takes the page's requests and hands them to Ruby (PicoRuby's VM) in a Web Worker of this tab. There is no server.</span>
+  </p>
+  <h2><span lang="ja">できないこと</span><span lang="en">What it cannot do</span></h2>
+  <ul>
+    <li><span lang="ja">要求は 1 つずつ処理します (VM が 1 つなので、時間のかかる要求の間はほかが待ちます)</span>
+      <span lang="en">Requests are answered one at a time (one VM: a slow request makes the others wait)</span></li>
+    <li><span lang="ja">少しずつ返す応答 (チャンク・Server-Sent Events) は、全部できてから一度に返ります</span>
+      <span lang="en">A response sent bit by bit (chunked, Server-Sent Events) arrives all at once, when it is complete</span></li>
+    <li><span lang="ja">動くのはこのタブの中だけです。ほかの PC やスマートフォンからは見えません (ネットワークのサーバではありません)</span>
+      <span lang="en">It works only inside this tab; no other PC or phone can reach it (it is not a server on the network)</span></li>
+    <li><span lang="ja">セッションと Cookie は使えません (Service Worker の応答に Set-Cookie を付けられないため)</span>
+      <span lang="en">No sessions or cookies (a Service Worker's response cannot carry Set-Cookie)</span></li>
+    <li><span lang="ja"><code>/</code> から始まる絶対パスでアプリ自身を指すと、このサイトの外に出ます。相対パスか、Rack の SCRIPT_NAME (Sinatra の <code>url</code>・<code>to</code>) で書いてください</span>
+      <span lang="en">An absolute path starting with <code>/</code> to the app itself leaves this site: use a relative path, or Rack's SCRIPT_NAME (Sinatra's <code>url</code>, <code>to</code>)</span></li>
+    <li><span lang="ja">PC のブラウザだけで試しています</span>
+      <span lang="en">Tried in browsers on a PC only</span></li>
+  </ul>
+</section>
+
+  <p class="muted"><a href="../licenses/"><span lang="ja">ライセンス (サイト全体)</span><span lang="en">Licenses (of the whole site)</span></a></p>
+</main>
+</body>
+</html>

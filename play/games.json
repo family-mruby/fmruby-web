@@ -1,0 +1,186 @@
+{
+  "studio": "../studio/",
+  "games": [
+    {
+      "id": "star_well",
+      "title": {
+        "ja": "星灯りの井戸",
+        "en": "Star Well"
+      },
+      "description": {
+        "ja": "RPG エディタで作った小さな RPG。村の星灯りを取り戻す",
+        "en": "A small RPG made with the RPG editor: bring the star light back to the village"
+      },
+      "apps": [
+        {
+          "id": "rd_engine",
+          "version": "1.3.4",
+          "files": [
+            "rd_engine.app.toml",
+            "rd_engine.app.rb",
+            "rd_engine.rb",
+            "engine/battle.rb",
+            "engine/bin.rb",
+            "engine/effects.rb",
+            "engine/event.rb",
+            "engine/game.rb",
+            "engine/items.rb",
+            "engine/json.rb",
+            "engine/map.rb",
+            "engine/menu.rb",
+            "engine/panes.rb",
+            "engine/party.rb",
+            "engine/people.rb",
+            "engine/save.rb",
+            "engine/scenario.rb",
+            "engine/script_view.rb",
+            "engine/shop.rb",
+            "engine/sound.rb",
+            "engine/spells.rb",
+            "engine/stage.rb",
+            "engine/title.rb",
+            "engine/view.rb",
+            "engine/walk.rb",
+            "engine/window.rb",
+            "engine/world.rb"
+          ]
+        },
+        {
+          "id": "star_well",
+          "version": "0.1.0",
+          "files": [
+            "star_well.app.toml",
+            "star_well.app.rb",
+            "scenario/game.json",
+            "scenario/members.json",
+            "scenario/monsters.json",
+            "scenario/items.json",
+            "scenario/spells.json",
+            "scenario/maps/field.rdb",
+            "scenario/maps/village.rdb",
+            "scenario/maps/well1.rdb",
+            "scenario/maps/well2.rdb",
+            "scenario/gfx/big.png",
+            "scenario/gfx/chars.png",
+            "scenario/gfx/monsters.png",
+            "scenario/gfx/tiles_world.png",
+            "scenario/events/common.rb",
+            "scenario/events/field.rb",
+            "scenario/events/village.rb",
+            "scenario/events/well1.rb",
+            "scenario/events/well2.rb",
+            "scenario/sounds/battle.fmsq",
+            "scenario/sounds/boss.fmsq",
+            "scenario/sounds/dungeon.fmsq",
+            "scenario/sounds/ending.fmsq",
+            "scenario/sounds/field.fmsq",
+            "scenario/sounds/inn.fmsq",
+            "scenario/sounds/level.fmsq",
+            "scenario/sounds/title.fmsq",
+            "scenario/sounds/town.fmsq",
+            "scenario/sounds/win.fmsq"
+          ]
+        }
+      ],
+      "studio_min": {
+        "os": "3.5.3",
+        "receive": 1
+      }
+    },
+    {
+      "id": "rpg_demo",
+      "title": {
+        "ja": "竜の封印",
+        "en": "The Waking Dragon"
+      },
+      "description": {
+        "ja": "竜の封印: フィールド・町・城・洞穴2つを4人までの仲間と旅して、竜を封じる短いRPG (30〜60分)",
+        "en": "The Waking Dragon: a short original RPG. Travel the field, a town, a castle and two caves with up to four companions, and seal the dragon (30-60 min)"
+      },
+      "apps": [
+        {
+          "id": "rd_engine",
+          "version": "1.3.4",
+          "files": [
+            "rd_engine.app.toml",
+            "rd_engine.app.rb",
+            "rd_engine.rb",
+            "engine/battle.rb",
+            "engine/bin.rb",
+            "engine/effects.rb",
+            "engine/event.rb",
+            "engine/game.rb",
+            "engine/items.rb",
+            "engine/json.rb",
+            "engine/map.rb",
+            "engine/menu.rb",
+            "engine/panes.rb",
+            "engine/party.rb",
+            "engine/people.rb",
+            "engine/save.rb",
+            "engine/scenario.rb",
+            "engine/script_view.rb",
+            "engine/shop.rb",
+            "engine/sound.rb",
+            "engine/spells.rb",
+            "engine/stage.rb",
+            "engine/title.rb",
+            "engine/view.rb",
+            "engine/walk.rb",
+            "engine/window.rb",
+            "engine/world.rb"
+          ]
+        },
+        {
+          "id": "rpg_demo",
+          "version": "2.0.0",
+          "files": [
+            "rpg_demo.app.toml",
+            "rpg_demo.app.rb",
+            "scenario/game.json",
+            "scenario/members.json",
+            "scenario/monsters.json",
+            "scenario/items.json",
+            "scenario/spells.json",
+            "scenario/maps/castle.rdb",
+            "scenario/maps/cave.rdb",
+            "scenario/maps/field.rdb",
+            "scenario/maps/lair1.rdb",
+            "scenario/maps/lair2.rdb",
+            "scenario/maps/tower1.rdb",
+            "scenario/maps/tower2.rdb",
+            "scenario/maps/town.rdb",
+            "scenario/gfx/big.png",
+            "scenario/gfx/chars.png",
+            "scenario/gfx/monsters.png",
+            "scenario/gfx/tiles_dungeon.png",
+            "scenario/gfx/tiles_kenney.png",
+            "scenario/gfx/tiles_world.png",
+            "scenario/events/castle.rb",
+            "scenario/events/cave.rb",
+            "scenario/events/field.rb",
+            "scenario/events/lair1.rb",
+            "scenario/events/lair2.rb",
+            "scenario/events/tower1.rb",
+            "scenario/events/tower2.rb",
+            "scenario/events/town.rb",
+            "scenario/sounds/battle.fmsq",
+            "scenario/sounds/boss.fmsq",
+            "scenario/sounds/dungeon.fmsq",
+            "scenario/sounds/ending.fmsq",
+            "scenario/sounds/field.fmsq",
+            "scenario/sounds/inn.fmsq",
+            "scenario/sounds/level.fmsq",
+            "scenario/sounds/title.fmsq",
+            "scenario/sounds/town.fmsq",
+            "scenario/sounds/win.fmsq"
+          ]
+        }
+      ],
+      "studio_min": {
+        "os": "3.5.3",
+        "receive": 1
+      }
+    }
+  ]
+}

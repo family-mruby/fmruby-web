@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>RPG エディタ (ブラウザ版)</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: flex; gap: 8px; align-items: center; padding: 4px 8px; background: #234; color: #fff; font-size: 13px; }
+  #bar button { font-size: 13px; }
+  #state { flex: 1; }
+  #state.error { color: #f99; }
+  #frame { flex: 1; border: 0; width: 100%; }
+  #intro, #newgame { padding: 24px; line-height: 1.7; }
+  #newgame label { display: block; margin: 8px 0; }
+  #newgame input { font-size: 14px; width: 18em; }
+</style></head>
+<body>
+<div id="bar">
+  <b>RPG エディタ (ブラウザ版)</b>
+  <button id="pick" disabled>フォルダを選ぶ</button>
+  <button id="reconnect" hidden></button>
+  <span id="state">準備中</span>
+</div>
+<div id="intro">ゲームのフォルダ (scenario/game.json のあるフォルダか、それを含むフォルダ) を選んでください。
+  ファイルはそのフォルダに置いたまま読み書きします。Chromium のデスクトップ版だけで動きます。</div>
+<form id="newgame" hidden>
+  <p>選んだフォルダ「<b id="ng_folder"></b>」にはゲームがありません。ここに新しいゲームを作れます
+    (フォルダの中に、ゲームの名前のフォルダができます)。</p>
+  <label>ゲームの名前 (英小文字・数字・_、フォルダとアプリの名前になる): <input id="ng_id" required pattern="[a-z0-9_]{1,31}" placeholder="my_rpg"></label>
+  <label>タイトル (日本語でよい): <input id="ng_title" required placeholder="はじめての冒険"></label>
+  <button id="ng_make">作る</button>
+</form>
+<iframe id="frame" hidden></iframe>
+<script type="module">
+// The editor's page (public/, unchanged) runs in the iframe; this page holds
+// the VM (fmruby-web's host.js) and the folder. Every URL is relative: the
+// site may be served under any path.
+import { FmrbWebHost } from "./fmrb-web/host.js";
+const $ = (id) => document.getElementById(id);
+const state = (t, err) => { $("state").textContent = t; $("state").className = err ? "error" : ""; };
+const site = await (await fetch("fmrb-site.json")).json();
+// What the editor's Ruby is told (FmrbWeb.config): the browser build of
+// Family mruby beside this site (studio) as an absolute URL, and the store's
+// list (registry). ?registry= names another list (tests).
+const config = Object.assign({}, site.config);
+if (config.studio) config.studio = new URL(config.studio, location.href).href;
+const q = new URLSearchParams(location.search);
+if (q.get("registry")) config.registry = new URL(q.get("registry"), location.href).href;
+const host = new FmrbWebHost({
+  prefixes: site.prefixes, bundles: site.bundles, key: site.name,
+  boot: "FmrbWeb.config = JSON.parse(" + JSON.stringify(JSON.stringify(config).replace(/#/g, "\\u0023")) + ")\n" + site.boot,
+  open: (root) => site.open.replace("%s", JSON.stringify(root)),
+  onLog: (t, e) => (e ? console.warn : console.log)("vm: " + t),
+  onState: (t) => state(t),
+});
+window.fmrbWebHost = host;
+host.watchFrame($("frame"));
+const show = () => {
+  $("intro").hidden = true;
+  $("newgame").hidden = true;
+  $("frame").hidden = false;
+  $("frame").src = host.iframeUrl("editor/index.html");
+};
+// After a folder is opened: the editor if it has a game, else the form that
+// makes one in it (POST /api/new_here, the editor's NewGame).
+const H = { "x-rpg-editor": "1" };
+const showFolder = async () => {
+  const r = await host.request("GET", "/api/here", undefined, H);
+  if (r.json && r.json.game) { show(); return; }
+  $("intro").hidden = true;
+  $("frame").hidden = true;
+  $("newgame").hidden = false;
+  $("ng_folder").textContent = r.json ? r.json.folder : "";
+  state("ゲームがありません: 名前とタイトルを入れて「作る」を押してください");
+};
+$("newgame").onsubmit = async (ev) => {
+  ev.preventDefault();
+  $("ng_make").disabled = true;
+  state("作っています (絵を焼くので数秒かかります)");
+  try {
+    const r = await host.request("POST", "/api/new_here", { id: $("ng_id").value.trim(), title: $("ng_title").value.trim() }, H);
+    if (r.status !== 200) { state("作れませんでした: " + ((r.json && r.json.error) || r.status), true); return; }
+    state(r.json.game + " を作りました");
+    show();
+  } catch (e) { console.warn(e); state("作れませんでした: " + String(e.message || e).split("\n")[0], true); }
+  finally { $("ng_make").disabled = false; }
+};
+const opened = async (fn) => {
+  try { await fn(); await showFolder(); } catch (e) {
+    if (e.name === "AbortError") return;
+    // the bar shows the message only; the class and the Ruby backtrace go to the console
+    console.warn(e);
+    state(String(e.message || e).split("\n")[0].replace(/^[A-Z][\w:]*(Refused|Error): /, ""), true);
+  }
+};
+window.fmrbWebReady = (async () => {
+  const t0 = performance.now();
+  try { await host.start(); } catch (e) { state("VM を起こせませんでした: " + e.message, true); throw e; }
+  window.fmrbWebBootMs = performance.now() - t0;
+  window.fmrbWebReadyAt = performance.now(); // from the page's navigation
+  state("準備ができました (" + Math.round(window.fmrbWebBootMs) + " ms)");
+  if (typeof window.showDirectoryPicker !== "function") {
+    state("このブラウザではフォルダを選べません (Chromium のデスクトップ版で開いてください)", true);
+    return host;
+  }
+  $("pick").disabled = false;
+  $("pick").onclick = () => opened(() => host.pickFolder());
+  const r = await host.remembered().catch(() => null);
+  if (r === "granted") await showFolder();
+  else if (r === "prompt") {
+    $("reconnect").hidden = false;
+    $("reconnect").textContent = host.rememberedName() + " を開き直す";
+    $("reconnect").onclick = () => opened(async () => {
+      if (!(await host.reconnect())) throw new Error("フォルダの許可がありません");
+      $("reconnect").hidden = true;
+    });
+  }
+  return host;
+})();
+// For tests: a folder's files given instead of the picker.
+window.fmrbWebMount = async (name, files) => { await window.fmrbWebReady; await host.mountFiles(name, files); await showFolder(); };
+</script>
+</body></html>

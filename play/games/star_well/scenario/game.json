@@ -1,0 +1,35 @@
+{
+  "title": "星灯りの井戸",
+  "subtitle": "ちいさな村の、消えた灯り",
+  "title_map": "village",
+  "opening": [
+    ["山あいの小さな村、ホタル村。", "村の真ん中の祠には、夜を照らす", "「星灯り」がともっている。"],
+    ["ある晩、その灯りがふっと消えた。", "村はずれの古井戸から", "冷たい風が吹き上げてくる……。"]
+  ],
+  "credits": [
+    "星灯りの井戸",
+    "",
+    "物語・地図",
+    "RPG エディタで作った見本",
+    "",
+    "絵",
+    "Puny World / Puny Dungeon",
+    "Puny Characters",
+    "Shade (CC0)",
+    "",
+    "50+ Monsters Pack 2D",
+    "isaiah658 (CC0)",
+    "",
+    "音楽",
+    "Family mruby (RPG Demo)",
+    "",
+    "遊んでくれてありがとう！"
+  ],
+  "tilesets": ["world"],
+  "maps": ["field", "village", "well1", "well2"],
+  "looks": ["Warrior-Blue", "Soldier-Blue", "Mage-Red", "Archer-Purple"],
+  "start": {"map": "village", "x": 12, "y": 7, "dir": "down"},
+  "home": {"map": "village", "x": 12, "y": 7, "dir": "down"},
+  "party": ["hero"],
+  "voice": "high", "key_item": "井戸の鍵"
+}

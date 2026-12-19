@@ -1,0 +1,16 @@
+{
+  "name": "playground",
+  "prefixes": [
+    "/app/"
+  ],
+  "bundles": [
+    "fmrb-web/env.bundle",
+    "playground.bundle"
+  ],
+  "boot": "$LOAD_PATH << \"/gems/erb/lib\"\n$LOAD_PATH << \"/gems/rack/lib\"\n$LOAD_PATH << \"/gems/mustermann/lib\"\n$LOAD_PATH << \"/gems/tilt/lib\"\n$LOAD_PATH << \"/gems/logger/lib\"\n$LOAD_PATH << \"/gems/rack-protection/lib\"\n$LOAD_PATH << \"/gems/rack-session/lib\"\n$LOAD_PATH << \"/gems/ruby/lib\"\n$LOAD_PATH << \"/gems/sinatra/lib\"\n$LOAD_PATH << \"/gems/webrick/lib\"\n$LOAD_PATH << \"/gems/rackup/lib\"\n",
+  "open": null,
+  "config": {
+    "mode": "playground",
+    "root": "/play"
+  }
+}

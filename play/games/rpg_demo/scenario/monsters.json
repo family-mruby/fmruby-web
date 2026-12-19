@@ -1,0 +1,24 @@
+{
+  "monsters": [
+    {"id": "jelly", "name": "プルゼリー", "pic": "m32", "hp": 7, "power": 9, "armor": 4, "speed": 3, "exp": 2, "gold": 3},
+    {"id": "bat", "name": "ヨルコウモリ", "pic": "m14", "hp": 9, "power": 11, "armor": 5, "speed": 12, "exp": 3, "gold": 4},
+    {"id": "fox", "name": "ノラギツネ", "pic": "m18", "hp": 14, "power": 12, "armor": 7, "speed": 9, "exp": 5, "gold": 6, "skills": [["治す", 20]]},
+    {"id": "snail", "name": "カラツムリ", "pic": "m21", "hp": 12, "power": 10, "armor": 12, "speed": 2, "exp": 5, "gold": 8},
+    {"id": "bee", "name": "ハリバチ", "pic": "m06", "hp": 11, "power": 12, "armor": 6, "speed": 14, "exp": 6, "gold": 5, "skills": [["噛みつき", 25]]},
+    {"id": "snake", "name": "ミドリヘビ", "pic": "m26", "hp": 16, "power": 14, "armor": 9, "speed": 8, "exp": 8, "gold": 9, "skills": [["噛みつき", 35]]},
+    {"id": "candle", "name": "ロウソクお化け", "pic": "m22", "hp": 20, "power": 18, "armor": 10, "speed": 10, "exp": 10, "gold": 12, "skills": [["ヒバナ", 30]]},
+    {"id": "spider", "name": "アナグモ", "pic": "m45", "hp": 22, "power": 20, "armor": 12, "speed": 11, "exp": 12, "gold": 10, "skills": [["眠りの粉", 15], ["噛みつき", 25]]},
+    {"id": "spikes", "name": "トゲダマ", "pic": "m25", "hp": 18, "power": 22, "armor": 24, "speed": 5, "exp": 14, "gold": 15},
+    {"id": "bloodbat", "name": "チスイコウモリ", "pic": "m14_alt", "hp": 20, "power": 19, "armor": 10, "speed": 16, "exp": 12, "gold": 11},
+    {"id": "golem", "name": "イワヘイ", "pic": "m41", "hp": 40, "power": 26, "armor": 20, "speed": 4, "exp": 25, "gold": 30},
+    {"id": "guardian", "name": "イシモリ", "pic": "m41_alt", "hp": 170, "power": 38, "armor": 24, "speed": 6, "exp": 120, "gold": 150, "acts": 2, "skills": [["地響き", 25]]},
+    {"id": "lizard", "name": "イワトカゲ", "pic": "m42", "hp": 34, "power": 30, "armor": 20, "speed": 9, "exp": 22, "gold": 18},
+    {"id": "bison", "name": "アカツノ", "pic": "m43_alt", "hp": 45, "power": 36, "armor": 18, "speed": 7, "exp": 28, "gold": 20},
+    {"id": "ember", "name": "ヒダネトカゲ", "pic": "m23_alt", "hp": 28, "power": 26, "armor": 16, "speed": 15, "exp": 20, "gold": 16, "skills": [["ヒバナ", 30]]},
+    {"id": "venom", "name": "ドクグモ", "pic": "m45_alt", "hp": 32, "power": 30, "armor": 18, "speed": 13, "exp": 22, "gold": 15, "skills": [["噛みつき", 30], ["眠りの粉", 10]]},
+    {"id": "knight", "name": "ヤミヨロイ", "pic": "m33", "hp": 40, "power": 34, "armor": 34, "speed": 8, "exp": 32, "gold": 30},
+    {"id": "wyrm", "name": "ハネヘビ", "pic": "m11_alt", "hp": 38, "power": 32, "armor": 20, "speed": 16, "exp": 30, "gold": 24, "skills": [["眠りの粉", 15]]},
+    {"id": "gaz", "name": "ガズ", "pic": "m23", "big": true, "hp": 300, "power": 42, "armor": 24, "speed": 11, "exp": 200, "gold": 200, "acts": 2, "skills": [["ヒバナ", 25], ["噛みつき", 20]]},
+    {"id": "dragon", "name": "ガンクリュウ", "pic": "m44", "big": true, "hp": 420, "power": 44, "armor": 30, "speed": 12, "exp": 400, "gold": 500, "acts": 2, "skills": [["火の息", 30], ["眠りの粉", 10]]}
+  ]
+}
