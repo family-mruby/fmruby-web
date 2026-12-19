@@ -4,7 +4,9 @@ MRuby::Gem::Specification.new('picoruby-cruby-compat') do |spec|
   spec.summary = "Small parts of CRuby's core and standard library for the mruby VM"
   spec.description = 'Set (in the order added), StringScanner, FileUtils and Dir.mktmpdir, StringIO, SecureRandom, CGI and URI form ' \
                      'decoding, a one-thread Mutex and ConditionVariable, Process.clock_gettime, ' \
-                     'load(path, module), each_line(chomp:), Encoding.default_external=. ' \
+                     'load(path, module), each_line(chomp:), Encoding.default_external=, ' \
+                     'SystemCallError and Errno (the VM\'s File raises them), ruby2_keywords, Array#to_ary, ' \
+                     'Encoding.find and name_list, Tempfile, Time#httpdate, URI::RFC2396_PARSER. ' \
                      'Each is defined only where the VM does not have it already.'
 
   spec.add_conflict 'picoruby-mrubyc'
@@ -15,5 +17,5 @@ MRuby::Gem::Specification.new('picoruby-cruby-compat') do |spec|
   spec.add_dependency 'mruby-dir', gemdir: "#{MRUBY_ROOT}/mrbgems/picoruby-mruby/lib/mruby/mrbgems/mruby-dir"
 
   # require "fileutils" and the others: the features are built in
-  spec.require_features = %w[strscan fileutils tmpdir stringio securerandom cgi cgi/escape cgi/util thread set]
+  spec.require_features = %w[strscan fileutils tmpdir stringio securerandom cgi cgi/escape cgi/util thread set tempfile]
 end

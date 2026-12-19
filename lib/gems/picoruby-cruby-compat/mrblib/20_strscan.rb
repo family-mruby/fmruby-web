@@ -26,6 +26,13 @@ class StringScanner
     s
   end
 
+  # more of the string to scan, the position kept
+  def concat(str)
+    @string << str
+    self
+  end
+  alias << concat
+
   def reset
     @pos = 0
     @matched = nil

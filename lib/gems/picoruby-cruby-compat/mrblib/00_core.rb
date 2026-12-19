@@ -80,3 +80,97 @@ module Process
     end
   end
 end
+
+class Module
+  # ruby2_keywords: this VM passes keywords as CRuby 3 does, so marking a
+  # method changes nothing (delegate.rb and rack call it)
+  unless private_method_defined?(:ruby2_keywords) || method_defined?(:ruby2_keywords)
+    def ruby2_keywords(*) = nil
+    private :ruby2_keywords
+  end
+end
+
+class Proc
+  def ruby2_keywords = self unless method_defined?(:ruby2_keywords)
+end
+
+class Array
+  # CRuby's Array answers to_ary with itself; without it respond_to?(:to_ary)
+  # is false and code that looks for it (rack's ContentLength and ETag) takes
+  # an Array body for something else, silently
+  def to_ary = self unless method_defined?(:to_ary)
+end
+
+class Regexp
+  # the option bits of CRuby's Regexp.new (taken and not acted on here)
+  FIXEDENCODING = 16 unless const_defined?(:FIXEDENCODING)
+  NOENCODING = 32 unless const_defined?(:NOENCODING)
+end
+
+# Encoding is this VM's stand-in (the constants are their names, as frozen
+# Strings): the names CRuby's Encoding looks up, its errors, and what an
+# encoding is asked (dummy?).
+class EncodingError < StandardError; end unless Object.const_defined?(:EncodingError)
+
+module Encoding
+  class CompatibilityError < EncodingError; end unless const_defined?(:CompatibilityError)
+  class UndefinedConversionError < EncodingError; end unless const_defined?(:UndefinedConversionError)
+  class InvalidByteSequenceError < EncodingError; end unless const_defined?(:InvalidByteSequenceError)
+  class ConverterNotFoundError < EncodingError; end unless const_defined?(:ConverterNotFoundError)
+  # a dummy encoding CRuby has (rack names it); strings are never in it here
+  ISO_2022_JP = "ISO-2022-JP".freeze unless const_defined?(:ISO_2022_JP)
+end
+
+class << Encoding
+  unless Encoding.respond_to?(:name_list)
+    def name_list = %w[ASCII-8BIT UTF-8 US-ASCII ISO-2022-JP BINARY ASCII locale external filesystem]
+  end
+
+  unless Encoding.respond_to?(:find)
+    # Encoding.find("utf-8") -> Encoding::UTF_8; ArgumentError for a name it does not know
+    def find(name)
+      n = name.to_s
+      return name if name.is_a?(String) && [Encoding::UTF_8, Encoding::BINARY, Encoding::US_ASCII, Encoding::ISO_2022_JP].any? { |e| e.equal?(name) }
+
+      case n.downcase
+      when "utf-8", "utf8", "cp65001" then Encoding::UTF_8
+      when "ascii-8bit", "binary" then Encoding::BINARY
+      when "us-ascii", "ascii", "ansi_x3.4-1968", "646" then Encoding::US_ASCII
+      when "iso-2022-jp" then Encoding::ISO_2022_JP
+      when "locale", "external", "filesystem" then default_external
+      when "internal" then default_internal
+      else raise ArgumentError, "unknown encoding name - #{n}"
+      end
+    end
+  end
+end
+
+class String
+  # an encoding here is a String (its name): ISO-2022-JP is CRuby's dummy one
+  def dummy? = equal?(Encoding::ISO_2022_JP) unless method_defined?(:dummy?)
+end
+
+class Time
+  # "Sun, 06 Nov 1994 08:49:37 GMT" (require "time"): the time in UTC, self unchanged
+  unless method_defined?(:httpdate)
+    def httpdate = getutc.strftime("%a, %d %b %Y %H:%M:%S GMT")
+  end
+
+  unless respond_to?(:httpdate)
+    # the three forms of RFC 2616 3.3.1 (IMF-fixdate, RFC 850, asctime)
+    def self.httpdate(str)
+      s = str.to_s
+      if (m = /\A\s*(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat), (\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT\s*\z/.match(s))
+        d, mon, y, h, mi, se = m[1], m[2], m[3], m[4], m[5], m[6]
+      elsif (m = /\A\s*(?:Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday), (\d{2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT\s*\z/.match(s))
+        d, mon, y, h, mi, se = m[1], m[2], m[3], m[4], m[5], m[6]
+        y = (y.to_i < 50 ? 2000 : 1900) + y.to_i
+      elsif (m = /\A\s*(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})\s*\z/.match(s))
+        mon, d, h, mi, se, y = m[1], m[2], m[3], m[4], m[5], m[6]
+      else
+        raise ArgumentError, "not RFC 2616 compliant date: #{s.inspect}"
+      end
+      Time.gm(y.to_i, "JanFebMarAprMayJunJulAugSepOctNovDec".index(mon) / 3 + 1, d.to_i, h.to_i, mi.to_i, se.to_i)
+    end
+  end
+end

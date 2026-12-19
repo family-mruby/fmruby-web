@@ -105,3 +105,52 @@ module URI
     end
   end
 end
+
+# The names of CRuby's uri this VM's URI does not have (the VM's URI is kept:
+# CRuby's uri is not read here): the RFC 2396 parser's escape and unescape,
+# as URI::RFC2396_PARSER, URI::DEFAULT_PARSER and URI::Parser.
+module URI
+  unless const_defined?(:RFC2396_Parser)
+    class RFC2396_Parser
+      # what RFC 2396 lets stand in a URI (reserved and unreserved); the rest is escaped
+      UNSAFE = /[^\-_.!~*'()a-zA-Z\d;\/?:@&=+$,\[\]]/
+
+      def initialize(opts = {})
+        @opts = opts
+      end
+
+      # str with each byte of what matches unsafe as %XX
+      def escape(str, unsafe = UNSAFE)
+        unsafe = Regexp.new("[#{unsafe}]") if unsafe.is_a?(String)
+        str.to_s.gsub(unsafe) do |m|
+          out = String.new
+          m.each_byte { |b| out << "%" << b.to_s(16).upcase.rjust(2, "0") }
+          out
+        end
+      end
+
+      # %XX as the byte, in the encoding of str
+      def unescape(str, escaped = /%[a-fA-F\d]{2}/)
+        s = str.to_s
+        out = s.gsub(escaped) { |m| m[1, 2].to_i(16).chr }
+        s.respond_to?(:encoding) ? out.force_encoding(s.encoding) : out
+      end
+
+      def parse(uri) = URI.parse(uri)
+
+      # A Regexp that matches an absolute URI (of one of schemes when given).
+      # Looser than CRuby's (any printable ASCII after the scheme's colon).
+      def make_regexp(schemes = nil)
+        if schemes
+          Regexp.new("(?=(?:#{Array(schemes).map { |s| Regexp.quote(s.to_s) }.join('|')}):)[a-zA-Z][\\-+.a-zA-Z\\d]*:[!-~]*", Regexp::IGNORECASE)
+        else
+          /[a-zA-Z][\-+.a-zA-Z\d]*:[!-~]*/
+        end
+      end
+    end
+  end
+
+  RFC2396_PARSER = RFC2396_Parser.new unless const_defined?(:RFC2396_PARSER)
+  DEFAULT_PARSER = RFC2396_PARSER unless const_defined?(:DEFAULT_PARSER)
+  Parser = RFC2396_Parser unless const_defined?(:Parser)
+end

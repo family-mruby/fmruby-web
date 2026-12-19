@@ -229,11 +229,20 @@ unless Object.const_defined?(:StringIO)
     def closed? = @closed
     def closed_read? = @closed
     def closed_write? = @closed
-    def set_encoding(*) = self
+    # The encoding given is remembered and given back (and put on the
+    # string, as CRuby's does); without one, the string's
+    def set_encoding(ext, *)
+      ext = Encoding.find(ext.split(":").first) if ext.is_a?(String) && Encoding.respond_to?(:find)
+      @external_encoding = ext
+      @string.force_encoding(ext) if ext && !@string.frozen?
+      self
+    end
     def set_encoding_by_bom = nil
-    def external_encoding = nil
+    def external_encoding = @external_encoding || (@string.respond_to?(:encoding) ? @string.encoding : nil)
     def internal_encoding = nil
-    def binmode = self
+    def binmode
+      set_encoding(Encoding::BINARY)
+    end
     def sync = true
     def sync=(v)
       v

@@ -217,3 +217,137 @@ test "Set keeps the order things were added in" do
   h = { Set[1, 2] => :a }
   assert_equal :a, h[Set[1, 2]]
 end
+
+# --- what rack needs (R1); the same answers as CRuby's ---------------------
+require "tempfile"
+require "time"
+
+test "a file that is not there raises Errno::ENOENT, a SystemCallError" do
+  e = begin
+    File.open("/no/such/dir/file")
+  rescue SystemCallError => x
+    x
+  end
+  assert e.is_a?(Errno::ENOENT), e.class.to_s
+  assert_equal Errno::ENOENT::Errno, e.errno
+  assert e.message.start_with?("No such file or directory"), e.message
+  assert_raise(Errno::ENOENT) { File.read("/no/such/file") }
+  assert_raise(Errno::ENOENT) { File.mtime("/no/such/file") }
+  Dir.mktmpdir do |d|
+    assert_raise(Errno::EEXIST) { Dir.mkdir(d) }
+  end
+end
+
+test "Errno classes made as CRuby makes them" do
+  assert Errno::EMFILE < SystemCallError
+  assert SystemCallError < StandardError
+  assert_equal Errno::ENOENT, SystemCallError.new("x", Errno::ENOENT::Errno).class
+  assert_equal "No such file or directory - x", Errno::ENOENT.new("x").message
+  assert_equal Errno::EAGAIN, Errno::EWOULDBLOCK
+  # a subclass, as rack's multipart parser makes one
+  k = Class.new(Errno::EMFILE)
+  assert_raise(SystemCallError) { raise k, "too many" }
+end
+
+test "ruby2_keywords marks a method and changes nothing" do
+  c = Class.new do
+    def m(*args) = args
+    ruby2_keywords(:m) if respond_to?(:ruby2_keywords, true)
+  end
+  assert Module.private_method_defined?(:ruby2_keywords) || Module.method_defined?(:ruby2_keywords)
+  assert_equal [1, { a: 2 }], c.new.m(1, a: 2)
+  pr = proc { |*a| a }
+  assert_equal pr, pr.ruby2_keywords
+end
+
+test "Array#to_ary is the array itself" do
+  a = [1, 2]
+  assert a.respond_to?(:to_ary)
+  assert a.to_ary.equal?(a)
+end
+
+test "Regexp::NOENCODING and FIXEDENCODING" do
+  assert_equal 32, Regexp::NOENCODING
+  assert_equal 16, Regexp::FIXEDENCODING
+  assert_equal 0, Regexp.new("^/a", Regexp::NOENCODING) =~ "/ab"
+end
+
+test "Encoding.find, name_list and the errors" do
+  assert_equal Encoding::UTF_8, Encoding.find("utf-8")
+  assert_equal Encoding::BINARY, Encoding.find("binary")
+  assert_equal Encoding::US_ASCII, Encoding.find("US-ASCII")
+  assert_equal Encoding::UTF_8, Encoding.find(Encoding::UTF_8)
+  assert_raise(ArgumentError) { Encoding.find("no-such-encoding") }
+  names = Encoding.name_list
+  assert names.include?("UTF-8") && names.include?("ASCII-8BIT") && names.include?("BINARY")
+  assert Encoding::CompatibilityError < EncodingError
+  assert Encoding::UndefinedConversionError < EncodingError
+  assert_equal false, "x".encoding.dummy?
+  assert_equal true, Encoding::ISO_2022_JP.dummy?
+end
+
+test "StringIO keeps the encoding set and gives the string's otherwise" do
+  assert_equal Encoding::BINARY, StringIO.new("a".b).external_encoding
+  assert_equal Encoding::UTF_8, StringIO.new(+"a").external_encoding
+  io = StringIO.new(+"a")
+  io.set_encoding(Encoding::BINARY)
+  assert_equal Encoding::BINARY, io.external_encoding
+  io = StringIO.new(+"a")
+  io.binmode
+  assert_equal Encoding::BINARY, io.external_encoding
+end
+
+test "StringScanner#concat and <<" do
+  s = StringScanner.new(+"ab")
+  s.scan(/a/)
+  s << "cd"
+  assert_equal "bcd", s.rest
+  s.concat("e")
+  assert_equal "bcde", s.rest
+  assert_equal 1, s.pos
+end
+
+test "Tempfile: a file of its own, removed on close!" do
+  t = Tempfile.new(["fmrb", ".bin"])
+  path = t.path
+  assert path.end_with?(".bin")
+  assert File.exist?(path)
+  t.binmode
+  t.write("abc")
+  t.rewind
+  assert_equal "abc", t.read
+  assert_equal 3, t.size
+  t.close!
+  assert !File.exist?(path)
+  kept = nil
+  Tempfile.create("fmrb") do |f|
+    kept = f.path
+    f.write("x")
+    assert File.exist?(kept)
+  end
+  assert !File.exist?(kept)
+  t = Tempfile.new("fmrb")
+  t.unlink
+  assert_equal nil, t.path
+  t.close
+end
+
+test "Time#httpdate and Time.httpdate" do
+  t = Time.at(784_111_777)
+  assert_equal "Sun, 06 Nov 1994 08:49:37 GMT", t.httpdate
+  assert_equal 784_111_777, Time.httpdate("Sun, 06 Nov 1994 08:49:37 GMT").to_i
+  assert_equal 784_111_777, Time.httpdate("Sunday, 06-Nov-94 08:49:37 GMT").to_i
+  assert_equal 784_111_777, Time.httpdate("Sun Nov  6 08:49:37 1994").to_i
+  assert_raise(ArgumentError) { Time.httpdate("yesterday") }
+end
+
+test "URI::RFC2396_PARSER and DEFAULT_PARSER escape and unescape" do
+  pr = URI::RFC2396_PARSER
+  assert_equal "a%20b/c?d=%C3%A9", pr.escape("a b/c?d=é")
+  assert_equal "あ b", pr.unescape("%E3%81%82 b")
+  assert_equal Encoding::UTF_8, pr.unescape("%E3%81%82").encoding
+  assert_equal "%2F", pr.escape("/", /[^a-z]/)
+  assert URI::DEFAULT_PARSER.respond_to?(:escape)
+  assert URI::Parser.new.respond_to?(:unescape)
+  assert_equal 0, /\A#{pr.make_regexp}\z/ =~ "http://example.com/a?b=c"
+end
