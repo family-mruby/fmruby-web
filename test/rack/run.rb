@@ -30,7 +30,7 @@ compare = spec["compare"]
 apps_spec = spec["apps"] || {}
 
 unless CRUBY
-  web = File.expand_path("../../web/ruby", HERE)
+  web = File.expand_path("../../web/ruby", __dir__)
   require File.join(web, "fmrb_web")
   require "fmrb_web/rack_app"
   require "fmrb_web/program"
@@ -47,13 +47,18 @@ def app_location(loc, sn)
   l.empty? ? "/" : l
 end
 
-# CRuby: a program as a real server (its pid and port); stopped at the end
+# CRuby: a program as a real server (its pid and port) on a free port;
+# stopped when the next app's cases begin, and at the end. A program that
+# names its port itself (a.fixed_port: WEBrick's documented examples) is
+# moved to the free one by port_shim.rb.
 module Real
-  def self.start(dir, args, libs)
+  def self.start(dir, args, libs, fixed_port: false, env: {})
     require "socket"
     port = TCPServer.open("127.0.0.1", 0) { |s| s.addr[1] }
     argv = args.map { |a| a.gsub("%PORT%", port.to_s) }
-    pid = Process.spawn(RbConfig.ruby, *libs.flat_map { |l| ["-I", l] }, *argv, chdir: dir, in: File::NULL,
+    shim = fixed_port ? ["-r", File.join(__dir__, "port_shim.rb")] : []
+    env = env.merge("FMRB_TEST_PORT" => port.to_s)
+    pid = Process.spawn(env, RbConfig.ruby, *libs.flat_map { |l| ["-I", l] }, *shim, *argv, chdir: dir, in: File::NULL,
                         out: File::NULL, err: File::NULL)
     100.times do
       begin
@@ -102,13 +107,19 @@ begin
   spec["cases"].each_with_index do |c, i|
     name = c["app"]
     a = apps_spec[name] || {}
-    dir = File.join(HERE, name)
+    dir = File.join(HERE, a["dir"] || name)
+    env = (a["env"] || {}).transform_values { |v| v.gsub("%DIR%", dir) }
+    # one program at a time: the one of the cases before is stopped
+    if CRUBY
+      real.each { |n, (pid, _)| Real.stop(pid) unless n == name }
+      real.select! { |n, _| n == name }
+    end
     sn = script_name.gsub("%s", name)
     hdrs = c["headers"] || {}
     body = (c["body"] || "").dup.force_encoding("UTF-8")
     qs = c["query"].to_s
     if CRUBY && a["ruby"]
-      real[name] ||= Real.start(dir, a["ruby"], libs)
+      real[name] ||= Real.start(dir, a["ruby"], libs, fixed_port: a["fixed_port"], env: env)
       status, h, out = Real.ask(real[name][1], c)
       loc_sn = ""
     elsif CRUBY
@@ -127,7 +138,13 @@ begin
       loc_sn = sn
     else
       apps[name] ||= if a["ruby"]
-                       FmrbWeb::Program.serve(a["ruby"].map { |x| x.gsub("%PORT%", PORT_IN_VM) }, chdir: dir, mount: MOUNT)
+                       old = env.to_h { |k, _| [k, ENV[k]] }
+                       env.each { |k, v| ENV[k] = v }
+                       begin
+                         FmrbWeb::Program.serve(a["ruby"].map { |x| x.gsub("%PORT%", PORT_IN_VM) }, chdir: dir, mount: MOUNT)
+                       ensure
+                         old.each { |k, v| v.nil? ? ENV.delete(k) : ENV[k] = v }
+                       end
                      else
                        FmrbWeb::RackApp.load(File.join(dir, "config.ru"), mount: MOUNT)
                      end

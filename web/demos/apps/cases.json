@@ -1,0 +1,421 @@
+{
+  "comment": "The demos of the development site (web/demos/apps), asked the same requests on CRuby, the host mruby and in the browser (rake test:rack, test:rack_web; test/rack/run.rb reads this file the same way as test/rack/cases.json). The cases of an app run in order on a fresh copy of the directory (the wiki and the TODO list keep files). apps: dir (the directory, when not the app's name), ruby (run as a program), fixed_port (the program names its port itself; on CRuby it is moved to a free one by test/rack/port_shim.rb), env (%DIR% the directory), gems, skip, mask: as in test/rack/cases.json.",
+  "compare": [
+    "content-type",
+    "content-length",
+    "etag",
+    "cache-control",
+    "content-range",
+    "location",
+    "x-stamp"
+  ],
+  "apps": {
+    "todo": {
+      "gems": [
+        "rack"
+      ]
+    },
+    "wiki": {
+      "gems": [
+        "sinatra"
+      ]
+    },
+    "webrick/public_html": {
+      "dir": "webrick",
+      "ruby": [
+        "public_html.rb"
+      ],
+      "fixed_port": true,
+      "env": {
+        "HOME": "%DIR%"
+      },
+      "gems": [
+        "webrick",
+        "ruby"
+      ],
+      "skip": [
+        "etag"
+      ],
+      "mask": "<ADDRESS>[^<]*(<BR>[^<]*)?</ADDRESS>|[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}"
+    },
+    "webrick/mount_proc": {
+      "dir": "webrick",
+      "ruby": [
+        "mount_proc.rb"
+      ],
+      "fixed_port": true,
+      "env": {
+        "HOME": "%DIR%"
+      },
+      "gems": [
+        "webrick",
+        "ruby"
+      ]
+    },
+    "webrick/servlet": {
+      "dir": "webrick",
+      "ruby": [
+        "servlet.rb"
+      ],
+      "fixed_port": true,
+      "env": {
+        "HOME": "%DIR%"
+      },
+      "gems": [
+        "webrick",
+        "ruby"
+      ],
+      "skip": [
+        "etag"
+      ],
+      "mask": "<ADDRESS>[^<]*(<BR>[^<]*)?</ADDRESS>|[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}"
+    },
+    "playground/hello": {
+      "gems": [
+        "rack"
+      ]
+    },
+    "playground/use": {
+      "gems": [
+        "rack"
+      ]
+    },
+    "playground/static": {
+      "gems": [
+        "rack"
+      ]
+    },
+    "playground/sinatra": {
+      "ruby": [
+        "app.rb",
+        "-p",
+        "%PORT%"
+      ],
+      "gems": [
+        "sinatra",
+        "rackup"
+      ]
+    },
+    "playground/httpd": {
+      "ruby": [
+        "-run",
+        "-e",
+        "httpd",
+        "--",
+        "--port=%PORT%",
+        "."
+      ],
+      "gems": [
+        "webrick",
+        "ruby"
+      ],
+      "skip": [
+        "etag"
+      ],
+      "mask": "<ADDRESS>[^<]*(<BR>[^<]*)?</ADDRESS>|[0-9]{4}/[0-9]{2}/[0-9]{2} [0-9]{2}:[0-9]{2}"
+    }
+  },
+  "cases": [
+    {
+      "app": "todo",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "todo",
+      "method": "GET",
+      "path": "/todo.js"
+    },
+    {
+      "app": "todo",
+      "method": "GET",
+      "path": "/api/todos"
+    },
+    {
+      "app": "todo",
+      "method": "POST",
+      "path": "/api/todos",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"title\":\"牛乳を買う\"}"
+    },
+    {
+      "app": "todo",
+      "method": "POST",
+      "path": "/api/todos",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"title\":\"Write <b>R3</b> \\\"report\\\"\"}"
+    },
+    {
+      "app": "todo",
+      "method": "POST",
+      "path": "/api/todos",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"title\":\"  \"}"
+    },
+    {
+      "app": "todo",
+      "method": "POST",
+      "path": "/api/todos",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "not json"
+    },
+    {
+      "app": "todo",
+      "method": "PATCH",
+      "path": "/api/todos/1",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"done\":true}"
+    },
+    {
+      "app": "todo",
+      "method": "DELETE",
+      "path": "/api/todos/2"
+    },
+    {
+      "app": "todo",
+      "method": "DELETE",
+      "path": "/api/todos/9"
+    },
+    {
+      "app": "todo",
+      "method": "PUT",
+      "path": "/api/todos/1",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{}"
+    },
+    {
+      "app": "todo",
+      "method": "GET",
+      "path": "/api/todos"
+    },
+    {
+      "app": "todo",
+      "method": "GET",
+      "path": "/api/nothing"
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/wiki/Home"
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/wiki/Home/edit"
+    },
+    {
+      "app": "wiki",
+      "method": "POST",
+      "path": "/wiki/Home",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "text=%23+Home%0D%0A%0D%0AWelcome+to+the+**wiki**.+See+%5B%5B%E3%83%A1%E3%83%A2%5D%5D+and+%5BRuby%5D%28https%3A%2F%2Fwww.ruby-lang.org%2F%29.%0D%0A%0D%0A-+one%0D%0A-+%60two%60%0D%0A%0D%0A%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+      "redirect": true
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/wiki/Home"
+    },
+    {
+      "app": "wiki",
+      "method": "POST",
+      "path": "/new",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "name=%E3%83%A1%E3%83%A2",
+      "redirect": true
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/wiki/%E3%83%A1%E3%83%A2/edit"
+    },
+    {
+      "app": "wiki",
+      "method": "POST",
+      "path": "/wiki/%E3%83%A1%E3%83%A2",
+      "headers": {
+        "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "text=%23+%E3%83%A1%E3%83%A2%0A%0A1.+a%0A2.+b%0A%0A%3E+quoted%0A%0A%60%60%60%0Aputs+1+%3C+2%0A%60%60%60%0A",
+      "redirect": true
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/wiki/%E3%83%A1%E3%83%A2"
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/wiki/.hidden"
+    },
+    {
+      "app": "wiki",
+      "method": "POST",
+      "path": "/wiki/Home/delete",
+      "redirect": true
+    },
+    {
+      "app": "wiki",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "webrick/public_html",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "webrick/public_html",
+      "method": "GET",
+      "path": "/style.css"
+    },
+    {
+      "app": "webrick/public_html",
+      "method": "GET",
+      "path": "/notes/"
+    },
+    {
+      "app": "webrick/public_html",
+      "method": "GET",
+      "path": "/notes/hello.txt"
+    },
+    {
+      "app": "webrick/public_html",
+      "method": "GET",
+      "path": "/notes",
+      "redirect": true
+    },
+    {
+      "app": "webrick/public_html",
+      "method": "GET",
+      "path": "/nothing"
+    },
+    {
+      "app": "webrick/mount_proc",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "webrick/mount_proc",
+      "method": "GET",
+      "path": "/anything/else",
+      "query": "a=1"
+    },
+    {
+      "app": "webrick/servlet",
+      "method": "GET",
+      "path": "/simple"
+    },
+    {
+      "app": "webrick/servlet",
+      "method": "HEAD",
+      "path": "/simple"
+    },
+    {
+      "app": "webrick/servlet",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "playground/hello",
+      "method": "GET",
+      "path": "/",
+      "nobody": true,
+      "contains": [
+        "Hello from config.ru",
+        "GET /",
+        "SCRIPT_NAME: /playground/hello/app"
+      ]
+    },
+    {
+      "app": "playground/hello",
+      "method": "GET",
+      "path": "/x/y",
+      "query": "q=1",
+      "nobody": true,
+      "contains": [
+        "Hello from config.ru",
+        "/x/y",
+        "SCRIPT_NAME: /playground/hello/app"
+      ]
+    },
+    {
+      "app": "playground/use",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "playground/use",
+      "method": "GET",
+      "path": "/api/hello"
+    },
+    {
+      "app": "playground/use",
+      "method": "HEAD",
+      "path": "/"
+    },
+    {
+      "app": "playground/static",
+      "method": "GET",
+      "path": "/index.html"
+    },
+    {
+      "app": "playground/static",
+      "method": "GET",
+      "path": "/css/site.css"
+    },
+    {
+      "app": "playground/static",
+      "method": "GET",
+      "path": "/",
+      "redirect": true
+    },
+    {
+      "app": "playground/sinatra",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "playground/sinatra",
+      "method": "GET",
+      "path": "/nothing"
+    },
+    {
+      "app": "playground/httpd",
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "app": "playground/httpd",
+      "method": "GET",
+      "path": "/hello.txt"
+    }
+  ]
+}

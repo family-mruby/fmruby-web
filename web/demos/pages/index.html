@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ruby web apps in the browser (fmruby-web development build)</title>
+<link rel="stylesheet" href="style.css">
+<script src="lang.js"></script>
+</head>
+<body>
+<main>
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">ブラウザの中の Ruby の Web アプリ</span><span lang="en">Ruby web apps in the browser</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">開発版の入口へ</span><span lang="en">Back to the entry</span></a></p>
+  <p>
+    <span lang="ja">Rack・Sinatra・WEBrick で書いた Web アプリが、このタブの中だけで動きます。どれも、同じファイルが手元の CRuby の
+      <code>rackup</code> や <code>ruby app.rb</code> でもそのまま動きます。</span>
+    <span lang="en">Web apps written with Rack, Sinatra and WEBrick, running inside this tab alone. Each is the same files that
+      CRuby runs with <code>rackup</code> or <code>ruby app.rb</code>.</span>
+  </p>
+  <p class="note">
+    <span lang="ja">開発版です。予告なく変わったり、消えたりします。</span>
+    <span lang="en">A development build: it may change or go away without notice.</span>
+  </p>
+  <div class="cards">
+    <a class="card" href="playground/">
+      <b><span lang="ja">config.ru の遊び場</span><span lang="en">The config.ru playground</span></b><br>
+      <span lang="ja">左で config.ru を書き、右でその場で動くページを見る。ミドルウェア (use)・Sinatra の 4 行・<code>ruby -run -e httpd .</code> の例も</span>
+      <span lang="en">Write a config.ru on the left and see the page it makes on the right. Examples of middleware (use), Sinatra in 4 lines and <code>ruby -run -e httpd .</code></span>
+    </a>
+    <a class="card" href="wiki/">
+      <b><span lang="ja">小さな Wiki (Sinatra)</span><span lang="en">A small wiki (Sinatra)</span></b><br>
+      <span lang="ja">ページの作成・編集・一覧。中身は Markdown のファイルで、このブラウザに残る</span>
+      <span lang="en">Create, edit and list pages. They are Markdown files, kept in this browser</span>
+    </a>
+    <a class="card" href="webrick/">
+      <b><span lang="ja">WEBrick の文書の例</span><span lang="en">WEBrick's documented examples</span></b><br>
+      <span lang="ja">WEBrick %webrick% の文書にある DocumentRoot (FileHandler)・mount_proc・servlet の例を、1 文字も変えずに</span>
+      <span lang="en">The examples in WEBrick %webrick%'s documentation (DocumentRoot with FileHandler, mount_proc, a servlet), not one letter changed</span>
+    </a>
+    <a class="card" href="todo/">
+      <b><span lang="ja">TODO の JSON API と画面</span><span lang="en">A TODO JSON API and its page</span></b><br>
+      <span lang="ja">素の Rack で書いた GET・POST・PATCH・DELETE の API と、それを fetch で呼ぶ 1 枚のページ</span>
+      <span lang="en">An API of GET, POST, PATCH and DELETE on plain Rack, and one page that calls it with fetch</span>
+    </a>
+  </div>
+  <!-- about -->
+  <p class="muted"><a href="../licenses/"><span lang="ja">ライセンス (サイト全体)</span><span lang="en">Licenses (of the whole site)</span></a></p>
+</main>
+</body>
+</html>

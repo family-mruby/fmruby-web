@@ -1,0 +1,2 @@
+# what the demos keep when run here with rackup or ruby
+/apps/*/data/

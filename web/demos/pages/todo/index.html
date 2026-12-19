@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A TODO JSON API and its page - fmruby-web development build</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../demo.css">
+<script src="../lang.js"></script>
+</head>
+<body>
+<main class="wide">
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">TODO の JSON API と画面</span><span lang="en">A TODO JSON API and its page</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
+  <p>
+    <span lang="ja">素の Rack %rack% で書いた JSON の API (<code>GET</code>・<code>POST /api/todos</code>、<code>PATCH</code>・<code>DELETE /api/todos/:id</code>) と、
+      それを fetch で呼ぶ 1 枚のページです。一覧は <code>data/todos.json</code> に残り、このブラウザに保存されます。CRuby では:</span>
+    <span lang="en">A JSON API on plain Rack %rack% (<code>GET</code>, <code>POST /api/todos</code>, <code>PATCH</code>, <code>DELETE /api/todos/:id</code>)
+      and one page that calls it with fetch. The list is kept in <code>data/todos.json</code>, saved in this browser. On CRuby:</span>
+  </p>
+  <pre class="cmd">cd todo &amp;&amp; rackup        # http://localhost:9292/</pre>
+  <div class="bar">
+    <span id="state" class="state">starting</span>
+    <button id="reload"><span lang="ja">読み直す</span><span lang="en">Reload</span></button>
+    <button id="reset"><span lang="ja">一覧を消す</span><span lang="en">Clear the list</span></button>
+    <a id="open" href="#" target="_blank" hidden><span lang="ja">別のタブで開く</span><span lang="en">Open in a tab</span></a>
+  </div>
+  <iframe id="frame" class="frame" title="TODO"></iframe>
+  <details><summary><span lang="ja">VM のログ</span><span lang="en">The VM's log</span></summary><pre id="log" class="log"></pre></details>
+  <p class="muted"><span lang="ja">ソース: </span><span lang="en">Source: </span>
+    <a href="https://github.com/family-mruby/fmruby-web/tree/main/web/demos/apps/todo">web/demos/apps/todo</a> (config.ru, todo.rb, public/)</p>
+  <!-- about -->
+</main>
+<script type="module">
+import { startDemo } from "../demo.js";
+startDemo("todo");
+</script>
+</body>
+</html>

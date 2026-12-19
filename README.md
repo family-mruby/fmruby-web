@@ -26,6 +26,16 @@ A development build: https://family-mruby.github.io/fmruby-web/
   the browser. Desktop Chromium (Chrome, Edge) only: it needs the File
   System Access API.
 - **studio**: a development build of the browser build of Family mruby.
+- **Ruby web apps** (`demos/`): the real rack, Sinatra and WEBrick running on
+  PicoRuby inside the tab: a config.ru playground, a small wiki (Sinatra), the
+  examples of WEBrick's documentation, a TODO JSON API and its page. Each is
+  the same files CRuby runs with `rackup` or `ruby app.rb`
+  (`web/demos/apps/`). What they cannot do: requests are answered one at a
+  time (one VM); a response sent bit by bit (chunked, SSE) arrives all at
+  once; it works inside that tab only (not a server on the network); no
+  sessions or cookies (a Service Worker's response cannot set them); an
+  absolute path starting with `/` to the app itself leaves the site; tried
+  in browsers on a PC only.
 
 The development build's studio keeps its files in the same storage as the official
 studio (`/studio/` of the same site): do not open both at once.
@@ -38,7 +48,7 @@ studio (`/studio/` of the same site): do not open both at once.
 | `lib/upstream/patch/` | our diffs on PicoRuby, applied by `rake setup` |
 | `lib/gems/` | our gems: `picoruby-cruby-compat`, `picoruby-zlib`, `picoruby-prism-ast`, `picoruby-png-filter` |
 | `build_config/` | the host mruby and picoruby.wasm, with the same gems |
-| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the development build's play and entry pages; `gems.json` pins the upstream gems a site carries (rack ...), `gems.rb` fetches them, `rack_site.rb` and `rack/` make a Rack app's site |
+| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the development build's play and entry pages; `gems.json` pins the upstream gems a site carries (rack ...), `gems.rb` fetches them, `rack_site.rb` and `rack/` make a Rack app's site, `demos.rb` and `demos/` the demos of the development build (`demos/apps/`: the apps, `demos/pages/`: their pages) |
 | `test/` | the gems on CRuby and on mruby, the editor's checks on mruby, the sites in headless Chromium |
 | `doc/` | the plan and the reports of each step (Japanese) |
 
@@ -56,7 +66,8 @@ rake setup                        # the PicoRuby submodules and our diffs
 source /path/to/emsdk/emsdk_env.sh
 rake build                        # build/host (mruby) and build/wasm (picoruby.wasm)
 rake test                         # the gems on CRuby and mruby, the editor's checks on mruby,
-                                  # test/rack's config.ru examples on CRuby's rack and on mruby
+                                  # test/rack's examples and the demos (web/demos/apps) on
+                                  # CRuby's rack and on mruby
 ```
 
 The editor in the browser:
@@ -73,7 +84,8 @@ Publishing:
 rake publish:build                # build/publish: studio/, rpg_editor/, play/
                                   # (FMRB_CORE_DIR= the fmruby-core whose studio is built,
                                   #  or STUDIO_DIST= one already built)
-rake pages                        # build/pages: the above, the entry page and the licences,
+rake pages                        # build/pages: the above, the demos (demos/), the entry page
+                                  # and the licences,
                                   # committed as the branch gh-pages (not pushed); its studio
                                   # is marked as a development build (FMRB_WEB_DEV=0: not)
 rake serve:pages                  # build/pages on http://localhost:8793/fmruby-web/

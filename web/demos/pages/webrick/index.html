@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WEBrick's documented examples - fmruby-web development build</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../demo.css">
+<script src="../lang.js"></script>
+</head>
+<body>
+<main class="wide">
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">WEBrick の文書の例</span><span lang="en">WEBrick's documented examples</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
+  <p>
+    <span lang="ja">webrick gem %webrick% の文書 (README.md・lib/webrick.rb・lib/webrick/httpservlet/abstract.rb) にあるコードを、1 文字も変えずに
+      並べたプログラムです。どの部分をどこから取ったかは、プログラムの中の <code># --- from</code> の行に書いてあります。
+      <code>~/public_html</code> は、このプログラムの横の public_html/ です (HOME をプログラムのフォルダにしています)。CRuby では:</span>
+    <span lang="en">Programs made of the code in the documentation of the webrick gem %webrick% (README.md, lib/webrick.rb,
+      lib/webrick/httpservlet/abstract.rb), not one letter changed. The lines <code># --- from</code> in each program say where each part comes from.
+      <code>~/public_html</code> is public_html/ beside the programs (HOME is their folder). On CRuby:</span>
+  </p>
+  <pre class="cmd" id="cmd">cd webrick &amp;&amp; HOME=$PWD ruby servlet.rb      # http://localhost:8000/</pre>
+  <div class="bar">
+    <select id="program" aria-label="program">
+      <option value="servlet.rb">servlet.rb: DocumentRoot + servlet (/simple)</option>
+      <option value="public_html.rb">public_html.rb: DocumentRoot (FileHandler)</option>
+      <option value="mount_proc.rb">mount_proc.rb: mount_proc</option>
+    </select>
+    <span id="state" class="state">starting</span>
+    <button id="reload"><span lang="ja">読み直す</span><span lang="en">Reload</span></button>
+    <a id="open" href="#" target="_blank" hidden><span lang="ja">別のタブで開く</span><span lang="en">Open in a tab</span></a>
+  </div>
+  <iframe id="frame" class="frame" title="WEBrick"></iframe>
+  <details open><summary><span lang="ja">プログラム</span><span lang="en">The program</span></summary><pre id="source" class="log"></pre></details>
+  <details><summary><span lang="ja">VM のログ (WEBrick のログ)</span><span lang="en">The VM's log (WEBrick's log)</span></summary><pre id="log" class="log"></pre></details>
+  <p class="muted">
+    <span lang="ja">文書の次の例 (abstract.rb の Configurable) は入れていません。その文 (<code>%q{}</code> の後に別の文字列が続く) は CRuby 3.4 でも PicoRuby でも構文の誤りになるためです。</span>
+    <span lang="en">The documentation's next example (Configurable in abstract.rb) is left out: its text (a <code>%q{}</code> followed by another string) is a syntax error in CRuby 3.4 and in PicoRuby alike.</span>
+  </p>
+  <p class="muted"><span lang="ja">ソース: </span><span lang="en">Source: </span>
+    <a href="https://github.com/family-mruby/fmruby-web/tree/main/web/demos/apps/webrick">web/demos/apps/webrick</a></p>
+  <!-- about -->
+</main>
+<script type="module">
+import { startDemo } from "../demo.js";
+startDemo("webrick");
+</script>
+</body>
+</html>

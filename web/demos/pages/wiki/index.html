@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A small wiki (Sinatra) - fmruby-web development build</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../demo.css">
+<script src="../lang.js"></script>
+</head>
+<body>
+<main class="wide">
+  <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
+  <h1><span lang="ja">小さな Wiki (Sinatra)</span><span lang="en">A small wiki (Sinatra)</span></h1>
+  <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
+  <p>
+    <span lang="ja">Sinatra %sinatra% で書いた Wiki です。ページは Markdown のファイル (アプリの横の <code>data/</code>) に残り、
+      このブラウザに保存されるので、開き直しても消えません。同じものが CRuby でも動きます:</span>
+    <span lang="en">A wiki written with Sinatra %sinatra%. Its pages are Markdown files (<code>data/</code> beside the app), kept
+      in this browser, so they are still there when you come back. CRuby runs the same files:</span>
+  </p>
+  <pre class="cmd">cd wiki &amp;&amp; rackup        # http://localhost:9292/</pre>
+  <div class="bar">
+    <span id="state" class="state">starting</span>
+    <button id="reload"><span lang="ja">読み直す</span><span lang="en">Reload</span></button>
+    <button id="reset"><span lang="ja">ページを全部消す</span><span lang="en">Remove all pages</span></button>
+    <a id="open" href="#" target="_blank" hidden><span lang="ja">別のタブで開く</span><span lang="en">Open in a tab</span></a>
+  </div>
+  <iframe id="frame" class="frame" title="wiki"></iframe>
+  <details><summary><span lang="ja">VM のログ</span><span lang="en">The VM's log</span></summary><pre id="log" class="log"></pre></details>
+  <p class="muted"><span lang="ja">ソース: </span><span lang="en">Source: </span>
+    <a href="https://github.com/family-mruby/fmruby-web/tree/main/web/demos/apps/wiki">web/demos/apps/wiki</a> (config.ru, wiki.rb, markdown.rb, views/)</p>
+  <!-- about -->
+</main>
+<script type="module">
+import { startDemo } from "../demo.js";
+startDemo("wiki");
+</script>
+</body>
+</html>

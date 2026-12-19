@@ -6,7 +6,7 @@
 #                 build/wasm (bin/picoruby.js + picoruby.wasm)
 #   rake test     our gems' tests on CRuby and on the host mruby, then the
 #                 RPG editor's checks on the host mruby (test/editor), then
-#                 the Rack examples on both (test/rack)
+#                 the Rack examples and the demos on both (test/rack, web/demos/apps)
 #   rake site     build/site/rpg_editor: the RPG editor in the browser (the
 #                 VM in a Worker, web/), static files only
 #   rake serve    the same, served on http://localhost:8791/ (PORT=) with the
@@ -164,7 +164,7 @@ namespace :test do
     sh RbConfig.ruby, File.join(ROOT, "test", "editor", "run.rb")
   end
 
-  desc "picoruby.wasm in headless Chromium: the DOM, Regexp, Struct, zlib, Prism; then test:editor_web, test:studio_web, test:newgame_web, test:helper_web, test:play_web and test:rack_web (CHROME=browser binary)"
+  desc "picoruby.wasm in headless Chromium: the DOM, Regexp, Struct, zlib, Prism; then test:editor_web, test:studio_web, test:newgame_web, test:helper_web, test:play_web, test:rack_web and test:demos_web (CHROME=browser binary)"
   task :browser do
     require "json"
     abort "test:browser: set CHROME to a Chromium (headless shell) binary" unless ENV["CHROME"]
@@ -198,6 +198,7 @@ namespace :test do
     Rake::Task["test:helper_web"].invoke
     Rake::Task["test:play_web"].invoke
     Rake::Task["test:rack_web"].invoke
+    Rake::Task["test:demos_web"].invoke
   end
 end
 
@@ -354,8 +355,10 @@ end
 #
 #   build/pages/index.html      the entry: play, the editor, the studio, the source
 #   build/pages/{studio,rpg_editor,play}/
+#   build/pages/demos/          the Ruby web apps (web/demos.rb): the config.ru
+#                               playground, a wiki, WEBrick's examples, a TODO API
 #   build/pages/licenses/       picoruby.wasm's (build/wasm/licenses), the gems'
-#                               the editor carries, this repository's, the editor's
+#                               the editor and the demos carry, this repository's, the editor's
 #                               and its games' (family-mruby-apps' LICENSE, the
 #                               games' art credits), fmruby-core's (the studio),
 #                               and index.html listing them
@@ -386,6 +389,12 @@ def pages_licenses(dir)
   end
   core = File.expand_path(ENV["FMRB_CORE_DIR"] || File.join(ROOT, "..", "fmruby-core"))
   add.call(File.join(core, "LICENSE"), "fmruby-core-LICENSE.txt", "fmruby-core: the studio (studio/)")
+  # the upstream gems of the demos (and Ruby's lib they read: un.rb ...)
+  demos = File.join(PAGES_DIR, "demos", "licenses")
+  if File.directory?(demos)
+    require_relative "web/demos"
+    FmrbDemos.gem_licenses.each { |name, what| add.call(File.join(demos, name), name, what) }
+  end
   File.write(File.join(dir, "README.txt"), notes.sub("in picoruby.wasm and picoruby.js", "of this site") + extra.join)
   items = File.read(File.join(dir, "README.txt")).scan(/^(\S+)\n    (.+)$/)
   li = items.map { |n, w| "<li><a href=\"#{CGI.escapeHTML(n)}\">#{CGI.escapeHTML(n)}</a><br>#{CGI.escapeHTML(w)}</li>" }
@@ -420,6 +429,8 @@ task pages: ["pages:dev_mark", "publish:build"] do
   PUBLISH_PARTS.each { |part| cp_r File.join(PUBLISH_DIR, part), File.join(PAGES_DIR, part) }
   Dir[File.join(PAGES_DIR, "**", "*.gz")].each { |f| rm f }
   %w[index.html style.css lang.js].each { |f| cp File.join(ROOT, "web", "pages", f), PAGES_DIR }
+  # the Ruby web apps (Rack, Sinatra, WEBrick) on the upstream gems
+  sh RbConfig.ruby, File.join(ROOT, "web", "demos.rb"), File.join(PAGES_DIR, "demos")
   # Pages runs Jekyll unless told not to, and Jekyll drops names that start with _
   touch File.join(PAGES_DIR, ".nojekyll")
   pages_licenses(File.join(PAGES_DIR, "licenses"))
@@ -721,7 +732,7 @@ namespace :test do
     puts "  too old: #{r['old']['error']}"
     puts "  editor: the VM ready in #{r['editor']['boot_ms']} ms, Service Worker scope #{r['editor']['sw_scope']}"
     bad = []
-    bad << "entry cards #{r['entry']['cards']}" unless r["entry"]["cards"] == %w[play/ rpg_editor/ studio/]
+    bad << "entry cards #{r['entry']['cards']}" unless r["entry"]["cards"] == %w[play/ rpg_editor/ studio/ demos/]
     r["links"].each { |k, v| bad << "#{k}: #{v}" unless v == 200 }
     bad << "play 1: #{p1['error']}" unless p1["state"] == "done" && p1["pid"]
     bad << "play 1: #{p1['tabs']} studio tabs" unless p1["tabs"] == 1
@@ -755,6 +766,11 @@ end
 #                             (FmrbWeb::RackApp, FmrbWeb::Program): the same answers
 #   rake test:rack_web        the same three ways, the third in the browser's Worker (CHROME=)
 RACK_CASES = File.join(ROOT, "test", "rack", "cases.json")
+# the demos of the development site (rake pages: web/demos.rb), asked the same
+# way; they keep files (the wiki, the TODO list), so each place gets a fresh
+# copy of their directory
+DEMO_APPS = File.join(ROOT, "web", "demos", "apps")
+DEMO_CASES = File.join(DEMO_APPS, "cases.json")
 # what test/rack's examples use, with what they need (web/gems.json needs)
 RACK_GEMS = %w[rack erb webrick ruby sinatra rackup].freeze
 
@@ -775,9 +791,21 @@ def rack_site(app_dir)
   out
 end
 
+# The cases file a place asks: test/rack's as it is, the demos' from a fresh
+# copy of web/demos/apps (under tmp/rack_demos/PLACE)
+def rack_cases(cases, place)
+  return cases unless cases == DEMO_CASES
+
+  dir = File.join(ROOT, "tmp", "rack_demos", place)
+  rm_rf dir, verbose: false
+  mkdir_p File.dirname(dir), verbose: false
+  cp_r DEMO_APPS, dir, verbose: false
+  File.join(dir, "cases.json")
+end
+
 # test/rack/run.rb's lines on one VM (CRuby or the host mruby)
-def rack_answers(ruby, script_name)
-  out = IO.popen([ruby, File.join(ROOT, "test", "rack", "run.rb"), RACK_CASES, script_name, *rack_gem_libs], &:read)
+def rack_answers(ruby, script_name, cases = RACK_CASES, place = "x")
+  out = IO.popen([ruby, File.join(ROOT, "test", "rack", "run.rb"), rack_cases(cases, place), script_name, *rack_gem_libs], &:read)
   abort "test:rack: #{ruby} failed:\n#{out}" unless $?.success?
   out.lines.select { |l| l.start_with?("{") }.map { |l| JSON.parse(l) }
 end
@@ -798,6 +826,28 @@ def rack_compare(named)
   bad
 end
 
+# The WEBrick demos say their parts are copied from WEBrick's documentation
+# ("# --- from FILE, SECTION" ... "# --- end"): each part must be found, line
+# for line, in that file of the gem (its comment marks taken off; the
+# indentation is not compared, the rest of each line is)
+def webrick_doc_parts
+  require_relative "web/gems"
+  gem = FmrbGems.dir("webrick")
+  bad = []
+  n = 0
+  Dir[File.join(DEMO_APPS, "webrick", "*.rb")].sort.each do |prog|
+    File.read(prog).scan(/^# --- from (\S+), "[^"]+"[^\n]*\n(.*?)^# --- end$/m).each do |file, part|
+      n += 1
+      doc = File.read(File.join(gem, file)).lines.map { |l| l.sub(/\A\s*#/, "").strip }
+      want = part.lines.map(&:strip)
+      found = (0..doc.size - want.size).any? { |i| doc[i, want.size] == want }
+      bad << "#{File.basename(prog)}: a part is not in #{file}: #{part.lines.first.strip}" unless found
+    end
+  end
+  bad << "no parts found in the WEBrick demos" if n.zero?
+  [n, bad]
+end
+
 namespace :rack do
   desc "Build a Rack app's site into build/site/rack/NAME (APP= its directory, with config.ru)"
   task :site do
@@ -814,63 +864,130 @@ namespace :rack do
 end
 
 namespace :test do
-  desc "test/rack's config.ru examples on CRuby's rack and the host mruby: the same answers"
+  desc "test/rack's examples and the demos (web/demos/apps) on CRuby's rack and the host mruby: the same answers"
   task :rack do
     require "json"
-    named = { "CRuby" => rack_answers(RbConfig.ruby, "/%s/app"), "mruby" => rack_answers(HOST_RUBY, "/%s/app") }
-    bad = rack_compare(named)
-    bad.each { |m| puts "test:rack: #{m}" }
+    n, bad = webrick_doc_parts
+    [RACK_CASES, DEMO_CASES].each do |cases|
+      named = { "CRuby" => rack_answers(RbConfig.ruby, "/%s/app", cases, "cruby"),
+                "mruby" => rack_answers(HOST_RUBY, "/%s/app", cases, "mruby") }
+      b = rack_compare(named)
+      b.each { |m| puts "test:rack: #{m}" }
+      bad += b
+      puts "test:rack: #{cases.delete_prefix("#{ROOT}/")}: #{named['CRuby'].size} requests#{b.empty? ? ', the same on CRuby and mruby' : ''}"
+    end
+    puts "test:rack: the WEBrick demos' #{n} parts are in WEBrick's documentation" if bad.empty?
     abort "test:rack: #{bad.size} wrong" unless bad.empty?
-    puts "test:rack: ok (#{named['CRuby'].size} requests, the same status, headers and bytes on CRuby and mruby)"
+    puts "test:rack: ok (the same status, headers and bytes on CRuby and mruby)"
   end
 
-  desc "test/rack's examples on CRuby, the host mruby and the browser's Worker: the same answers (CHROME=)"
+  desc "test/rack's examples and the demos on CRuby, the host mruby and the browser's Worker: the same answers (CHROME=)"
   task :rack_web do
     require "json"
     abort "test:rack_web: set CHROME to a Chromium (headless shell) binary" unless ENV["CHROME"]
     work = File.join(ROOT, "tmp", "rack_web")
-    pub = File.join(work, "pub")
     rm_rf work
-    mkdir_p pub
-    spec = JSON.parse(File.read(RACK_CASES))
-    apps = spec["cases"].map { |c| c["app"] }.uniq
-    apps.each do |a|
-      how = (spec["apps"] || {})[a] || {}
-      opts = []
-      opts += ["--gems", how["gems"].join(",")] if how["gems"]
-      opts += ["--", *how["ruby"].map { |x| x.gsub("%PORT%", "8000") }] if how["ruby"]
-      sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), File.join(ROOT, "test", "rack", a), File.join(pub, a), *opts
-    end
-    out = IO.popen(["node", File.join(ROOT, "test", "browser", "rack.mjs"), pub, RACK_CASES], &:read)
-    res = out.lines.find { |l| l.start_with?("RESULT ") } or abort "test:rack_web: no result\n#{out}"
-    r = JSON.parse(res.delete_prefix("RESULT "))
-    web = out.lines.select { |l| l.start_with?("{") }.map { |l| JSON.parse(l) }
-    named = { "CRuby" => rack_answers(RbConfig.ruby, "/%s/app"), "mruby" => rack_answers(HOST_RUBY, "/%s/app"), "browser" => web }
-    bad = rack_compare(named)
-    puts "test:rack_web: #{r['browser']}; the VM ready in #{r['boot'].map { |k, v| "#{k} #{v} ms" }.join(', ')}"
-    r["page"].each { |k, v| puts "  #{k}: #{v.to_json}" }
-    pg = r["page"]
-    bad << "the form's page: #{pg['form'].to_json}" unless pg["form"]["title"] == "Form"
-    bad << "the form sent from its page: #{pg['form_sent'].inspect}" unless pg["form_sent"].to_s.include?("name: \u3042 Ruby")
-    bad << "the static page: #{pg['static'].to_json}" unless pg["static"]["css"].to_i.positive? && pg["static"]["img"] == 2
-    bad << "the WEBrick page: #{pg['webrick'].to_json}" unless pg["webrick"]["title"] == "WEBrick" && pg["webrick"]["css"].to_i.positive?
-    bad << "the Sinatra page: #{pg['sinatra_base'].to_json}" unless pg["sinatra_base"]["title"] == "Greeter"
-    bad << "Sinatra's classic page: #{pg['sinatra_classic'].to_json}" unless pg["sinatra_classic"]["text"] == "Hello world!"
-    # a redirect followed in the frame lands in the site, where the app sent it
-    { "webrick" => ["/webrick/app/hello", "Hello, redirect!"], "httpd" => ["/httpd/app/docs/", "Index of /docs/"],
-      "sinatra_base" => ["/sinatra_base/app/hi/redirected", "Hi redirected"] }.each do |a, (path, text)|
-      got = pg["#{a}_redirect"] || {}
-      bad << "#{a}: the frame followed the redirect to #{got.to_json}" unless got["path"] == path && got["text"].to_s.include?(text)
-    end
-    r["follow"].each do |f|
-      next if f["status"] == 200 && f["redirected"] && f["path"].start_with?("/#{f['app']}/app/")
+    bad = []
+    total = 0
+    [RACK_CASES, DEMO_CASES].each_with_index do |cases, k|
+      pub = File.join(work, "pub#{k}")
+      mkdir_p pub
+      spec = JSON.parse(File.read(cases))
+      src = File.dirname(cases)
+      apps = spec["cases"].map { |c| c["app"] }.uniq
+      apps.each do |a|
+        how = (spec["apps"] || {})[a] || {}
+        opts = []
+        opts += ["--gems", how["gems"].join(",")] if how["gems"]
+        (how["env"] || {}).each { |e, v| opts += ["--env", "#{e}=#{v.gsub('%DIR%', '/rack')}"] }
+        opts += ["--", *how["ruby"].map { |x| x.gsub("%PORT%", "8000") }] if how["ruby"]
+        sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), File.join(src, how["dir"] || a), File.join(pub, a), *opts
+      end
+      out = IO.popen(["node", File.join(ROOT, "test", "browser", "rack.mjs"), pub, cases], &:read)
+      res = out.lines.find { |l| l.start_with?("RESULT ") } or abort "test:rack_web: no result\n#{out}"
+      r = JSON.parse(res.delete_prefix("RESULT "))
+      web = out.lines.select { |l| l.start_with?("{") }.map { |l| JSON.parse(l) }
+      total += web.size
+      named = { "CRuby" => rack_answers(RbConfig.ruby, "/%s/app", cases, "cruby"),
+                "mruby" => rack_answers(HOST_RUBY, "/%s/app", cases, "mruby"), "browser" => web }
+      bad += rack_compare(named)
+      puts "test:rack_web: #{cases.delete_prefix("#{ROOT}/")}: #{r['browser']}; the VM ready in #{r['boot'].map { |a, v| "#{a} #{v} ms" }.join(', ')}"
+      r["page"].each { |a, v| puts "  #{a}: #{v.to_json}" }
+      pg = r["page"]
+      if cases == RACK_CASES
+        bad << "the form's page: #{pg['form'].to_json}" unless pg["form"]["title"] == "Form"
+        bad << "the form sent from its page: #{pg['form_sent'].inspect}" unless pg["form_sent"].to_s.include?("name: \u3042 Ruby")
+        bad << "the static page: #{pg['static'].to_json}" unless pg["static"]["css"].to_i.positive? && pg["static"]["img"] == 2
+        bad << "the WEBrick page: #{pg['webrick'].to_json}" unless pg["webrick"]["title"] == "WEBrick" && pg["webrick"]["css"].to_i.positive?
+        bad << "the Sinatra page: #{pg['sinatra_base'].to_json}" unless pg["sinatra_base"]["title"] == "Greeter"
+        bad << "Sinatra's classic page: #{pg['sinatra_classic'].to_json}" unless pg["sinatra_classic"]["text"] == "Hello world!"
+        # a redirect followed in the frame lands in the site, where the app sent it
+        { "webrick" => ["/webrick/app/hello", "Hello, redirect!"], "httpd" => ["/httpd/app/docs/", "Index of /docs/"],
+          "sinatra_base" => ["/sinatra_base/app/hi/redirected", "Hi redirected"] }.each do |a, (path, text)|
+          got = pg["#{a}_redirect"] || {}
+          bad << "#{a}: the frame followed the redirect to #{got.to_json}" unless got["path"] == path && got["text"].to_s.include?(text)
+        end
+      else
+        # the demos' own pages in the frame (after the cases: the state they left)
+        { "todo" => "TODO", "wiki" => "Pages", "webrick/public_html" => "public_html", "webrick/servlet" => "public_html",
+          "playground/static" => "Static", "playground/httpd" => "httpd" }.each do |a, title|
+          bad << "the page of #{a}: #{pg[a].to_json}" unless pg[a] && pg[a]["title"] == title
+        end
+        bad << "the WEBrick page has no CSS: #{pg['webrick/public_html'].to_json}" unless pg["webrick/public_html"]["css"].to_i.positive?
+        { "webrick/mount_proc" => "Hello, world!", "playground/sinatra" => "Hello world!" }.each do |a, text|
+          bad << "the page of #{a}: #{pg[a].to_json}" unless pg[a] && pg[a]["text"] == text
+        end
+      end
+      r["follow"].each do |f|
+        next if f["status"] == 200 && f["redirected"] && f["path"].start_with?("/#{f['app']}/app/")
 
-      bad << "case #{f['i']} (#{f['app']}): a redirect followed by fetch: #{f.to_json}"
+        bad << "case #{f['i']} (#{f['app']}): a redirect followed by fetch: #{f.to_json}"
+      end
+      puts "  redirects followed: #{r['follow'].map { |f| "#{f['app']} -> #{f['path']}" }.join(', ')}"
     end
-    puts "  redirects followed: #{r['follow'].map { |f| "#{f['app']} -> #{f['path']}" }.join(', ')}"
     bad.each { |m| puts "test:rack_web: #{m}" }
     abort "test:rack_web: #{bad.size} wrong" unless bad.empty?
-    puts "test:rack_web: ok (#{web.size} requests, the same status, headers and bytes on CRuby, mruby and in the browser)"
+    puts "test:rack_web: ok (#{total} requests, the same status, headers and bytes on CRuby, mruby and in the browser)"
+  end
+end
+
+namespace :test do
+  # The demos' pages (web/demos.rb, built afresh into tmp/demos_web) in
+  # headless Chromium, used as a visitor would (test/browser/demos.mjs).
+  # SHOTS= where the pictures go (default tmp/demos_web/shots).
+  desc "The demos of the development site in headless Chromium: the playground runs a typed config.ru, the wiki keeps a page, the TODO page, WEBrick's examples (CHROME=)"
+  task :demos_web do
+    require "json"
+    abort "test:demos_web: set CHROME to a Chromium (headless shell) binary" unless ENV["CHROME"]
+    work = File.join(ROOT, "tmp", "demos_web")
+    rm_rf work
+    sh RbConfig.ruby, File.join(ROOT, "web", "demos.rb"), File.join(work, "site", "demos")
+    shots = File.expand_path(ENV["SHOTS"] || File.join(work, "shots"))
+    out = IO.popen(["node", File.join(ROOT, "test", "browser", "demos.mjs"), File.join(work, "site"), "demos/", shots], &:read)
+    res = out.lines.find { |l| l.start_with?("RESULT ") } or abort "test:demos_web: no result\n#{out}"
+    r = JSON.parse(res.delete_prefix("RESULT "))
+    puts "test:demos_web: #{r['browser']}; the VM ready in #{r['boot'].map { |k, v| "#{k} #{v} ms" }.join(', ')}"
+    %w[play_first play_typed play_sinatra play_static_css wiki_html todo_items webrick_simple webrick_proc webrick_source].each do |k|
+      puts "  #{k}: #{r[k].to_json}"
+    end
+    puts "  pictures: #{r['shots'].join(' ')}"
+    bad = []
+    bad << "the list: #{r['list']}" unless r["list"] == %w[playground/ wiki/ webrick/ todo/]
+    bad << "the list in Japanese: #{r['list_ja']}" unless r["list_ja"].to_s.include?("\u30d6\u30e9\u30a6\u30b6")
+    bad << "the first example: #{r['play_first']}" unless r["play_first"].include?("SCRIPT_NAME: /demos/app")
+    bad << "the typed config.ru: #{r['play_typed']}" unless r["play_typed"].start_with?("TYPED HERE: /")
+    bad << "the request sent: #{r['play_send']}" unless r["play_send"].include?("x-stamp: made by Stamp") && r["play_send"].include?("-> 200")
+    bad << "Sinatra's 4 lines: #{r['play_sinatra']}" unless r["play_sinatra"] == "Hello world!"
+    bad << "httpd: #{r['play_httpd']}" unless r["play_httpd"].include?("hello.txt")
+    bad << "the static example's CSS: #{r['play_static_css']}" unless r["play_static_css"] == "rgb(43, 94, 167)"
+    bad << "the wiki's page: #{r['wiki_html']}" unless r["wiki_html"].to_s.include?("<strong>Sinatra</strong>")
+    bad << "the wiki's page not kept: #{r['wiki_kept']}" unless r["wiki_kept"].to_s.include?("Ruby \u306e\u30e1\u30e2")
+    bad << "the TODO list: #{r['todo_items']}" unless r["todo_items"] == ["[x] \u725b\u4e73\u3092\u8cb7\u3046", "[ ] R3 \u306e\u5831\u544a"]
+    bad << "servlet.rb: #{r['webrick_simple']}" unless r["webrick_simple"].start_with?("you got a page")
+    bad << "mount_proc.rb: #{r['webrick_proc']}" unless r["webrick_proc"].start_with?("Hello, world!")
+    bad.each { |m| puts "test:demos_web: #{m}" }
+    abort "test:demos_web: #{bad.size} wrong" unless bad.empty?
+    puts "test:demos_web: ok"
   end
 end
 

@@ -1,0 +1,24 @@
+<section class="about">
+  <h2><span lang="ja">動いているもの</span><span lang="en">What runs here</span></h2>
+  <p>
+    <span lang="ja">本物の rack %rack%・Sinatra %sinatra%・WEBrick %webrick% が、PicoRuby の wasm の中で、上流のソースのまま動いています。
+      ページの要求は Service Worker が受け取り、このタブの Web Worker の中の Ruby (PicoRuby の VM) に渡します。サーバはありません。</span>
+    <span lang="en">The real rack %rack%, Sinatra %sinatra% and WEBrick %webrick% run inside PicoRuby's wasm, their upstream source unchanged.
+      A Service Worker takes the page's requests and hands them to Ruby (PicoRuby's VM) in a Web Worker of this tab. There is no server.</span>
+  </p>
+  <h2><span lang="ja">できないこと</span><span lang="en">What it cannot do</span></h2>
+  <ul>
+    <li><span lang="ja">要求は 1 つずつ処理します (VM が 1 つなので、時間のかかる要求の間はほかが待ちます)</span>
+      <span lang="en">Requests are answered one at a time (one VM: a slow request makes the others wait)</span></li>
+    <li><span lang="ja">少しずつ返す応答 (チャンク・Server-Sent Events) は、全部できてから一度に返ります</span>
+      <span lang="en">A response sent bit by bit (chunked, Server-Sent Events) arrives all at once, when it is complete</span></li>
+    <li><span lang="ja">動くのはこのタブの中だけです。ほかの PC やスマートフォンからは見えません (ネットワークのサーバではありません)</span>
+      <span lang="en">It works only inside this tab; no other PC or phone can reach it (it is not a server on the network)</span></li>
+    <li><span lang="ja">セッションと Cookie は使えません (Service Worker の応答に Set-Cookie を付けられないため)</span>
+      <span lang="en">No sessions or cookies (a Service Worker's response cannot carry Set-Cookie)</span></li>
+    <li><span lang="ja"><code>/</code> から始まる絶対パスでアプリ自身を指すと、このサイトの外に出ます。相対パスか、Rack の SCRIPT_NAME (Sinatra の <code>url</code>・<code>to</code>) で書いてください</span>
+      <span lang="en">An absolute path starting with <code>/</code> to the app itself leaves this site: use a relative path, or Rack's SCRIPT_NAME (Sinatra's <code>url</code>, <code>to</code>)</span></li>
+    <li><span lang="ja">PC のブラウザだけで試しています</span>
+      <span lang="en">Tried in browsers on a PC only</span></li>
+  </ul>
+</section>
