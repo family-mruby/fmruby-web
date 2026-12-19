@@ -351,3 +351,151 @@ test "URI::RFC2396_PARSER and DEFAULT_PARSER escape and unescape" do
   assert URI::Parser.new.respond_to?(:unescape)
   assert_equal 0, /\A#{pr.make_regexp}\z/ =~ "http://example.com/a?b=c"
 end
+
+# ---- R2: what WEBrick, Sinatra and un.rb need ----
+
+test "require of the library names WEBrick and Sinatra read" do
+  %w[monitor rbconfig openssl socket etc timeout io/nonblock io/wait].each do |f|
+    r = require(f)
+    assert r == true || r == false, f
+  end
+end
+
+test "Thread.current and its variables, Thread::Mutex" do
+  t = Thread.current
+  assert t.equal?(Thread.current)
+  t[:fmrb_k] = 1
+  assert_equal 1, Thread.current[:fmrb_k]
+  assert_equal 1, Thread.current["fmrb_k"]
+  assert Thread.current.key?(:fmrb_k)
+  t[:fmrb_k] = nil
+  t.thread_variable_set(:fmrb_v, 2)
+  assert_equal 2, t.thread_variable_get(:fmrb_v)
+  assert Thread::Mutex.equal?(Mutex)
+end
+
+test "Queue and SizedQueue on one thread" do
+  q = Thread::Queue.new
+  q << 1
+  q.push(2)
+  assert_equal 2, q.size
+  assert_equal 1, q.pop
+  assert_equal 2, q.shift
+  assert q.empty?
+  assert_raise(ThreadError) { q.pop(true) }
+  q.close
+  assert q.closed?
+  assert_equal nil, q.pop
+  assert_raise(ClosedQueueError) { q << 3 }
+  s = Thread::SizedQueue.new(1)
+  s << :a
+  assert_equal 1, s.max
+  assert_raise(ThreadError) { s.push(:b, true) }
+end
+
+test "Monitor and MonitorMixin" do
+  m = Monitor.new
+  assert_equal 3, m.synchronize { m.synchronize { 3 } }
+  assert !m.mon_locked?
+  o = Object.new
+  o.extend(MonitorMixin)
+  assert_equal :ok, o.mon_synchronize { :ok }
+  assert_raise(ThreadError) { Monitor.new.exit }
+end
+
+test "Gem::Version compares as rubygems does" do
+  assert Gem::Version.new("3.0") <= Gem::Version.new("3.4.1")
+  assert Gem::Version.new("1.10") > Gem::Version.new("1.9")
+  assert Gem::Version.new("5.0.0.beta.2") < Gem::Version.new("5.0.0")
+  assert_equal 0, Gem::Version.new("1.0") <=> Gem::Version.new("1")
+  assert Gem::Version.correct?("2.1.0")
+  assert !Gem::Version.correct?("x y")
+  assert_equal "4.2.2", Gem::Version.new("4.2.2").to_s
+end
+
+test "RbConfig names the interpreter" do
+  assert_equal "ruby", RbConfig::CONFIG["ruby_install_name"]
+  assert RbConfig.ruby.end_with?("ruby")
+end
+
+test "OpenSSL::HMAC and Digest give RFC 4231's answers" do
+  key = "\x0b".b * 20
+  assert_equal "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7",
+               OpenSSL::HMAC.hexdigest("SHA256", key, "Hi There")
+  assert_equal "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+               OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new("SHA256"), "Jefe", "what do ya want for nothing?")
+  assert_equal 32, OpenSSL::HMAC.digest(OpenSSL::Digest::SHA256.new, "k", "d").bytesize
+  assert_equal "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", OpenSSL::Digest.hexdigest("SHA256", "abc")
+  assert OpenSSL.secure_compare("abc", "abc")
+  assert !OpenSSL.secure_compare("abc", "abd")
+  assert_raise(OpenSSL::Cipher::CipherError) { OpenSSL::Cipher.new("no-such-cipher") }
+end
+
+test "the names of Socket, Etc and Timeout" do
+  assert_equal 2, Socket::AF_INET
+  assert_equal 0, Socket::AF_UNSPEC
+  assert Socket.gethostname.is_a?(String)
+  assert Etc.systmpdir.is_a?(String)
+  assert_equal 7, Timeout.timeout(1) { 7 }
+  assert Timeout::Error.ancestors.include?(RuntimeError)
+end
+
+test "String#encode between UTF-8, ASCII-8BIT and US-ASCII" do
+  assert_equal "abc", "abc".b.encode("UTF-8")
+  assert_equal Encoding::UTF_8, "abc".b.encode("UTF-8").encoding
+  assert_raise(Encoding::UndefinedConversionError) { "\xE3\x81\x82".b.encode("UTF-8") }
+  assert_equal "\uFFFD\uFFFD\uFFFD", "\xE3\x81\x82".b.encode("UTF-8", invalid: :replace, undef: :replace)
+  assert_equal "a?", "aあ".encode("US-ASCII", undef: :replace)
+  assert_equal "a\uFFFDb", "a\xFFb".encode("UTF-8", invalid: :replace)
+  s = +"x"
+  assert s.equal?(s.encode!("UTF-8"))
+end
+
+test "at_exit keeps its blocks; File.stat; IO.copy_stream" do
+  pr = at_exit { nil }
+  assert pr.respond_to?(:call)
+  assert_raise(ArgumentError) { at_exit }
+  Dir.mktmpdir do |d|
+    path = File.join(d, "a.txt")
+    File.write(path, "hello")
+    st = File.stat(path)
+    assert st.file?
+    assert !st.directory?
+    assert_equal 5, st.size
+    assert File.stat(d).directory?
+    assert_raise(Errno::ENOENT) { File.stat(File.join(d, "none")) }
+    out = StringIO.new
+    File.open(path, "rb") { |f| assert_equal 5, IO.copy_stream(f, out) }
+    assert_equal "hello", out.string
+    File.open(path, "rb") do |f|
+      assert_equal "he", f.readpartial(2)
+      f.read
+      assert_raise(EOFError) { f.readpartial(1) }
+    end
+  end
+end
+
+test "URI's setters, merge, Kernel#URI and the RFC 2396 parser's patterns" do
+  u = URI("/a/b?q")
+  u.scheme = "http"
+  u.host = "example.com"
+  u.port = 8000
+  assert_equal "http://example.com:8000/a/b?q", u.to_s
+  b = URI("http://h:8000/a/b/c?q")
+  assert_equal "http://h:8000/a/d", b.merge("../d").to_s
+  assert_equal "http://h:8000/x", b.merge("/x").to_s
+  assert_equal "http://h:8000/a/b/c?z", b.merge("?z").to_s
+  assert_equal "http://o/p", b.merge("http://o/p").to_s
+  host = /\A#{URI::RFC2396_Parser.new.pattern.fetch(:HOST)}\z/
+  assert host.match?("example.com")
+  assert host.match?("127.0.0.1")
+  assert !host.match?("a b")
+  assert URI::RFC2396_PARSER.regexp[:UNSAFE].match?(" ")
+  assert URI::InvalidURIError.ancestors.include?(URI::Error)
+end
+
+test "Signal.trap takes TERM" do
+  old = Signal.trap("TERM") { nil }
+  Signal.trap("TERM", old || "DEFAULT")
+  assert Signal.list.key?("TERM")
+end
