@@ -11,7 +11,7 @@
    - rack (Rack::Builder・Request・Response・Utils・Lint・MockRequest)
    - webrick と un.rb の `httpd` (`ruby -run -e httpd .` の中身)
    - Sinatra (+ Mustermann・Tilt・rack-protection) の 4 行のアプリ
-   - Cuba、Roda の最小のアプリ
+   - Cuba、Roda の最小のアプリ (2026-12-19 ユーザの指示で外した。試さない)
 2. それぞれについて、止まった所と足りない物を一覧にする (文法・組み込みのクラスとメソッド・正規表現・Encoding・Thread/Mutex・
    ObjectSpace・autoload・File/IO・require の解決・C 拡張への依存など)。直せば進むかを数か所試してよいが、深追いしない。
    1 つにつき「動いた / 何か所埋めれば動く見込み / 重すぎる」の見積もりと、埋める場所 (picoruby-cruby-compat・上流の差し込み・
