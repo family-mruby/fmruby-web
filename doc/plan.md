@@ -235,3 +235,25 @@ W3c (canvas の拡張)・W4 (Funicular への書き直し) は 2026-12-16 に段
 ## 未確定事項
 
 - **エディタのブラウザ版の置き場**: family-mruby-apps の tools/rpg_editor の中か、別か
+
+## Rack と WEBrick の互換 (2026-12-19、ユーザ)
+
+ブラウザの中の擬似サーバ (Service Worker → Worker の VM) の上に、Ruby の Web アプリの 2 つの書き方を載せる。
+RPG エディタより広く、Ruby を書く人に「ブラウザの中で Ruby の Web アプリが動いている」と伝わるようにする。
+
+- **Rack 互換** (R1): `config.ru` (`run`・`use`・`map`、Rack::Builder) と、Rack の env・応答の取り決め。
+  今の `FmrbWeb.app` (`call(req) -> [status, headers, body]`) の前に、Request を Rack の env に直す層を置く。
+  同じ config.ru が手元の CRuby の `rackup` でも動くこと (試験は両方の VM で流す。方針の「CRuby に寄せる」と同じ)
+- **WEBrick 互換** (R2): `require "webrick"` でブラウザ用の写しが読まれる。HTTPServer (ソケットは開かず、mount の表を持つ。
+  start はすぐ戻る)・mount_proc・mount (AbstractServlet の do_GET など)・HTTPRequest・HTTPResponse・FileHandler。
+  中身は Rack 互換の上に薄く載せる
+- **見本** (R3、開発版のサイトに並べる。ユーザが 4 つとも選んだ):
+  1. config.ru の遊び場: 左で config.ru を書き、右でその場で動くページを見る。use (ミドルウェア) の例も
+  2. 小さな Wiki: 作成・編集・一覧。中身は Markdown で残る
+  3. WEBrick の教科書の例: 文書にある mount_proc・servlet・ファイル配信の例を、文字を変えずに動かす
+  4. TODO の JSON API と画面: GET/POST/DELETE の API と、それを使う 1 枚の画面
+- **できないこと** (ページと README に書く): 要求は 1 つずつ (VM が 1 本。長く待つ要求は、ほかを止める)、
+  少しずつ返す応答 (チャンク・SSE) は全部できてから返す、ネットワークのサーバではない (そのタブの中だけ)、
+  PC のブラウザだけ (遊ぶページと同じ)
+- 上流の rack・webrick の gem は取り込まない (CRuby 向けで、PicoRuby で動かない所が多い)。互換の層は自前で書き、
+  lib/ (環境の部品) に置く。名前・引数・返す値は上流に合わせる
