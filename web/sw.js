@@ -56,6 +56,18 @@ function appPath(url) {
   return null;
 }
 
+// The Location of a redirect (relative or of this origin, to a path the VM
+// answers) with ?vm=TOKEN added
+function keepToken(headers, url, token) {
+  const name = Object.keys(headers).find((k) => k.toLowerCase() === "location");
+  if (!name) return;
+  let to;
+  try { to = new URL(headers[name], url); } catch (e) { return; }
+  if (to.origin !== url.origin || !appPath(to) || to.searchParams.has("vm")) return;
+  to.searchParams.set("vm", token);
+  headers[name] = to.href;
+}
+
 async function relay(ev, path) {
   const found = await findToken(ev);
   if (!found) return new Response("no VM for this page (open it from the editor's page)", { status: 503 });
@@ -93,6 +105,10 @@ async function relay(ev, path) {
     }
   });
   if (!answer) return new Response("the page holding the VM did not answer (is it still open?)", { status: 503 });
+  // A redirect of a page (a navigation) carries the token on in its URL: the
+  // page it leads to is the client of its own requests (CSS, fetch), and
+  // only the URL can tell them the token
+  if (req.mode === "navigate" && answer.status >= 300 && answer.status < 400) keepToken(answer.headers, url, token);
   return new Response(answer.status === 204 ? null : answer.body, { status: answer.status, headers: answer.headers });
 }
 

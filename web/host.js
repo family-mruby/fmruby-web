@@ -58,11 +58,13 @@ export class FmrbWebHost {
   // from the top; its scope is the top),
   // prefixes, bundles (URLs of Ruby bundles), boot (Ruby run after them),
   // open(root) (Ruby that opens a mounted folder), key (the IndexedDB key of
-  // the folder's handle), onLog(text, error), onState(text).
+  // the folder's handle), onLog(text, error), onState(text),
+  // onChanges(changes) (after a request changed files of the folder).
   constructor(opts) {
     const top = new URL("..", import.meta.url).href;
     this.o = Object.assign({ base: new URL(".", import.meta.url).href, top, sw: "fmrb-web-sw.js", prefixes: ["/api/"],
-                             bundles: [], boot: "", key: "folder", onLog: () => {}, onState: () => {} }, opts);
+                             bundles: [], boot: "", key: "folder", onLog: () => {}, onState: () => {},
+                             onChanges: () => {} }, opts);
     this.top = new URL(this.o.top, location.href);
     this.token = Math.random().toString(36).slice(2) + Date.now().toString(36);
     this.seq = 0;
@@ -93,6 +95,30 @@ export class FmrbWebHost {
     await navigator.serviceWorker.register(swUrl.href, { scope: this.top.pathname });
     await navigator.serviceWorker.ready;
     const tSw = performance.now();
+    const r = await this.bootWorker(this.o.boot);
+    this.times = { sw: tSw - t0, boot: performance.now() - tSw, vm: r.ms, files: r.files };
+    return this.times;
+  }
+
+  // A new VM in place of the one running: its Worker ended (what it held is
+  // gone, the requests it was answering get a 500), a new one booted from
+  // the same bundles, with boot (default: the boot given at the start). The
+  // token stays, so the frames opened before reach the new VM. The folder is
+  // not mounted again (call mountFiles). Returns the boot's times.
+  async restart(boot) {
+    if (this.worker) this.worker.terminate();
+    this.worker = null;
+    for (const w of this.wait.values()) w.rej(new Error("the VM was restarted"));
+    this.wait.clear();
+    this.dir = null;
+    this.virtual = null;
+    this.root = null;
+    const t0 = performance.now();
+    const r = await this.bootWorker(boot === undefined ? this.o.boot : boot);
+    return { boot: performance.now() - t0, vm: r.ms, files: r.files };
+  }
+
+  async bootWorker(run) {
     this.worker = new Worker(new URL("vm-worker.js", this.o.base), { type: "module" });
     this.worker.onmessage = (ev) => {
       const m = ev.data;
@@ -103,9 +129,7 @@ export class FmrbWebHost {
       if (m.t === "error") w.rej(new Error(m.error)); else w.res(m);
     };
     const bundles = this.o.bundles.map((u) => new URL(u, this.top).href);
-    const r = await this.post({ t: "boot", bundles, run: this.o.boot });
-    this.times = { sw: tSw - t0, boot: performance.now() - tSw, vm: r.ms, files: r.files };
-    return this.times;
+    return this.post({ t: "boot", bundles, run });
   }
 
   iframeUrl(path) {
@@ -194,18 +218,19 @@ export class FmrbWebHost {
     return h.name;
   }
 
-  // Files given here instead of a folder: {rel: Uint8Array}.
-  async mountFiles(name, files) {
+  // Files given here instead of a folder: {rel: Uint8Array}. root: where
+  // in the VM (default /work/<name>).
+  async mountFiles(name, files, root) {
     this.dir = null;
     this.virtual = new Map(Object.entries(files));
-    await this.load(name, [...this.virtual]);
+    await this.load(name, [...this.virtual], root);
     return name;
   }
 
   folderFiles() { return this.virtual; }
 
-  async load(name, files) {
-    this.root = "/work/" + name.replace(/[^\w.-]/g, "_");
+  async load(name, files, root) {
+    this.root = root || "/work/" + name.replace(/[^\w.-]/g, "_");
     await this.post({ t: "mount", root: this.root, files });
     if (this.o.open) await this.run(this.o.open(this.root));
   }
@@ -234,6 +259,7 @@ export class FmrbWebHost {
       await w.write(data);
       await w.close();
     }
+    if (changes.length) await this.o.onChanges(changes);
   }
 
   // A request from this page itself (not relayed by the Service Worker),
