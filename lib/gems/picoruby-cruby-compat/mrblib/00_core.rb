@@ -148,6 +148,21 @@ end
 class String
   # an encoding here is a String (its name): ISO-2022-JP is CRuby's dummy one
   def dummy? = equal?(Encoding::ISO_2022_JP) unless method_defined?(:dummy?)
+
+  # Encoding#name and #names of such an encoding (WEBrick names the
+  # filesystem's in a charset). Another String raises NoMethodError as in
+  # CRuby, but answers respond_to?(:name) with true, unlike CRuby.
+  unless method_defined?(:name)
+    def name
+      unless [Encoding::UTF_8, Encoding::BINARY, Encoding::US_ASCII, Encoding::ISO_2022_JP].any? { |e| e.equal?(self) }
+        raise NoMethodError, "undefined method 'name' for an instance of String"
+      end
+
+      self
+    end
+
+    def names = [name]
+  end
 end
 
 class Time

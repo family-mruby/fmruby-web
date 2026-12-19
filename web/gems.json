@@ -1,17 +1,79 @@
 {
-  "comment": "Upstream gems a site may carry (web/gems.rb fetches them from rubygems.org; their sources are never in this repository). Each is pinned to one version and the sha256 of its .gem; a .gem that does not match stops the build. licenses: what the gem declares, checked against web/gems.rb ALLOWED; license_files: copied into the site's licenses/.",
+  "comment": "Upstream gems a site may carry (web/gems.rb fetches them from rubygems.org; their sources are never in this repository). Each is pinned to one version and the sha256 of its .gem; a .gem that does not match stops the build. licenses: what the gem declares, checked against web/gems.rb ALLOWED; license_files: copied into the site's licenses/. needs: the others of this table it requires (a site carrying it carries them too; base64 and the like are built into the VM). An entry with url is not a gem but a tar.gz (Ruby's source): only the files of lib (under its lib/) and the license_files are taken from it, and its licenses are the table's.",
   "gems": {
     "rack": {
       "version": "3.2.9",
       "sha256": "8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc",
       "licenses": ["MIT"],
-      "license_files": ["MIT-LICENSE"]
+      "license_files": ["MIT-LICENSE"],
+      "needs": ["erb"]
     },
     "erb": {
       "version": "6.1.0",
       "sha256": "23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b",
       "licenses": ["Ruby", "BSD-2-Clause"],
       "license_files": ["LICENSE.txt", "COPYING", "BSDL"]
+    },
+    "webrick": {
+      "version": "1.9.2",
+      "sha256": "beb4a15fc474defed24a3bda4ffd88a490d517c9e4e6118c3edce59e45864131",
+      "licenses": ["Ruby", "BSD-2-Clause"],
+      "license_files": ["LICENSE.txt"],
+      "needs": []
+    },
+    "rackup": {
+      "version": "2.3.1",
+      "sha256": "6c79c26753778e90983761d677a48937ee3192b3ffef6bc963c0950f94688868",
+      "licenses": ["MIT"],
+      "license_files": ["license.md"],
+      "needs": ["rack", "webrick"]
+    },
+    "sinatra": {
+      "version": "4.2.2",
+      "sha256": "3a0e63c600eb65d7ad6fa0d597a9533f2870d1862cc63ab7b0f7f0ad449ad42f",
+      "licenses": ["MIT"],
+      "license_files": ["LICENSE"],
+      "needs": ["rack", "erb", "mustermann", "tilt", "rack-protection", "rack-session", "logger", "ruby"]
+    },
+    "mustermann": {
+      "version": "3.1.1",
+      "sha256": "4c6170c7234d5499c345562ba7c7dfe73e1754286dcc1abb053064d66a127198",
+      "licenses": ["MIT"],
+      "license_files": ["LICENSE"]
+    },
+    "tilt": {
+      "version": "2.10.0",
+      "sha256": "b8c832e193e7e1c70a05d1c7154702499982d383c510c89d53127be468bba4f7",
+      "licenses": ["MIT"],
+      "license_files": ["COPYING"]
+    },
+    "rack-protection": {
+      "version": "4.2.2",
+      "sha256": "0e75764dae462c4041544452ce568bb1f1ced556b791cd32ac479d0781065a99",
+      "licenses": ["MIT"],
+      "license_files": ["License"],
+      "needs": ["rack", "logger"]
+    },
+    "rack-session": {
+      "version": "2.1.2",
+      "sha256": "595434f8c0c3473ae7d7ac56ecda6cc6dfd9d37c0b2b5255330aa1576967ffe8",
+      "licenses": ["MIT"],
+      "license_files": ["license.md"],
+      "needs": ["rack"]
+    },
+    "logger": {
+      "version": "1.7.0",
+      "sha256": "196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203",
+      "licenses": ["Ruby", "BSD-2-Clause"],
+      "license_files": ["BSDL", "COPYING"]
+    },
+    "ruby": {
+      "version": "4.0.10",
+      "url": "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.10.tar.gz",
+      "sha256": "b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1",
+      "licenses": ["Ruby", "BSD-2-Clause"],
+      "license_files": ["COPYING", "BSDL"],
+      "lib": ["un.rb", "optparse.rb", "optparse/version.rb", "ipaddr.rb", "forwardable.rb", "delegate.rb", "singleton.rb"]
     }
   }
 }

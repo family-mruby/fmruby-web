@@ -5,6 +5,12 @@
 #   ruby web/gems.rb fetch [NAME...]    fetch and unpack (all of the table by default)
 #   ruby web/gems.rb list               the table, and which are here already
 #
+# An entry may name others of the table it needs (a site carrying it carries
+# them too: closure). An entry with a url is not a gem but a .tar.gz (Ruby's
+# source, for the pure-Ruby standard library the VM lacks: un.rb, optparse
+# ...): it is pinned the same way, and only its lib files and licence files
+# are taken out of it.
+#
 # Where NAME-VERSION.gem is looked for, in this order:
 #   1. build/gems/cache/                 (what an earlier fetch kept)
 #   2. the directories in FMRB_GEM_CACHE (":"-separated: a copy brought in by hand)
@@ -41,12 +47,29 @@ module FmrbGems
 
   def full_name(name) = "#{name}-#{entry(name)['version']}"
 
+  # The file kept in the cache: NAME-VERSION.gem, or the url's last part
+  def file_name(name)
+    e = entry(name)
+    e["url"] ? File.basename(e["url"]) : "#{full_name(name)}.gem"
+  end
+
+  # names and every entry they need, each once, needed ones first
+  def closure(names, seen = [])
+    names.each do |n|
+      next if seen.include?(n)
+
+      closure(Array(entry(n)["needs"]), seen)
+      seen << n unless seen.include?(n)
+    end
+    seen
+  end
+
   def ok?(file, sha) = File.file?(file) && Digest::SHA256.file(file).hexdigest == sha
 
   # The .gem of NAME with the pinned sha256, in build/gems/cache/.
   def gem_file(name)
     e = entry(name)
-    file = "#{full_name(name)}.gem"
+    file = file_name(name)
     kept = File.join(CACHE, file)
     return kept if ok?(kept, e["sha256"])
 
@@ -65,11 +88,11 @@ module FmrbGems
       raise Error, "#{file}: no local copy (FMRB_GEM_OFFLINE=1). Put it in #{CACHE} or a directory named by FMRB_GEM_CACHE"
     end
 
-    download(SOURCE + file, kept + ".part")
+    download(e["url"] || (SOURCE + file), kept + ".part")
     unless ok?(kept + ".part", e["sha256"])
       got = Digest::SHA256.file(kept + ".part").hexdigest
       File.delete(kept + ".part")
-      raise Error, "#{file} from rubygems.org has sha256 #{got}, not the #{e['sha256']} of web/gems.json"
+      raise Error, "#{file} from #{e['url'] ? URI(e['url']).host : 'rubygems.org'} has sha256 #{got}, not the #{e['sha256']} of web/gems.json"
     end
     File.rename(kept + ".part", kept)
     kept
@@ -100,6 +123,8 @@ module FmrbGems
     mark = File.join(out, ".fmrb-sha256")
     return out if File.file?(mark) && File.read(mark).strip == e["sha256"]
 
+    return tar_dir(name, out, mark) if e["url"]
+
     require "rubygems/package"
     pkg = Gem::Package.new(gem_file(name))
     declared = pkg.spec.licenses
@@ -114,6 +139,40 @@ module FmrbGems
     e["license_files"].each do |f|
       raise Error, "#{name}: no #{f} in the gem (web/gems.json license_files)" unless File.file?(File.join(out, f))
     end
+    File.write(mark, e["sha256"] + "\n")
+    out
+  end
+
+  # A .tar.gz entry unpacked: its lib files (under TOP/lib/, TOP the one
+  # directory the archive holds) and licence files only. Its licences are
+  # the table's (an archive declares none), checked against ALLOWED.
+  def tar_dir(name, out, mark)
+    e = entry(name)
+    bad = e["licenses"] - ALLOWED
+    raise Error, "#{name}: licence #{bad.join(', ')} is not one a site may carry (#{ALLOWED.join(', ')})" unless bad.empty?
+
+    require "rubygems/package"
+    require "zlib"
+    want = e["lib"].to_h { |l| ["lib/#{l}", true] }
+    e["license_files"].each { |l| want[l] = true }
+    FileUtils.rm_rf(out)
+    got = []
+    Zlib::GzipReader.open(gem_file(name)) do |gz|
+      Gem::Package::TarReader.new(gz).each do |ent|
+        next unless ent.file?
+
+        rel = ent.full_name.split("/", 2)[1]
+        next unless rel && want[rel]
+
+        path = File.join(out, rel)
+        FileUtils.mkdir_p(File.dirname(path))
+        File.binwrite(path, ent.read)
+        got << rel
+      end
+    end
+    missing = want.keys - got
+    raise Error, "#{name}: not in #{file_name(name)}: #{missing.join(', ')}" unless missing.empty?
+
     File.write(mark, e["sha256"] + "\n")
     out
   end

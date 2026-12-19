@@ -138,6 +138,36 @@ module URI
 
       def parse(uri) = URI.parse(uri)
 
+      # Regexps by name, as CRuby's regexp gives them (Mustermann reads :UNSAFE)
+      def regexp
+        @regexp ||= { UNSAFE: UNSAFE, ESCAPED: /%[a-fA-F\d]{2}/,
+                      HOST: Regexp.new("\\A#{pattern[:HOST]}\\z") }
+      end
+
+      # The pieces of RFC 2396's grammar as Regexp sources, by name, as
+      # CRuby's pattern gives them (WEBrick reads :HOST)
+      def pattern
+        @pattern ||= begin
+          alpha = "a-zA-Z"
+          alnum = "#{alpha}\\d"
+          hex = "a-fA-F\\d"
+          domlabel = "(?:[#{alnum}](?:[-#{alnum}]*[#{alnum}])?)"
+          toplabel = "(?:[#{alpha}](?:[-#{alnum}]*[#{alnum}])?)"
+          hostname = "(?:#{domlabel}\\.)*#{toplabel}\\.?"
+          ipv4 = "\\d+\\.\\d+\\.\\d+\\.\\d+"
+          hex4 = "[#{hex}]{1,4}"
+          lastpart = "(?:#{hex4}|#{ipv4})"
+          seq1 = "(?:#{hex4}:)*#{hex4}"
+          seq2 = "(?:#{hex4}:)*#{lastpart}"
+          ipv6 = "(?:#{seq2}|(?:#{seq1})?::(?:#{seq2})?)"
+          ipv6ref = "\\[#{ipv6}\\]"
+          { ALPHA: alpha, ALNUM: alnum, HEX: hex, ESCAPED: "%[#{hex}]{2}",
+            UNRESERVED: "\\-_.!~*'()#{alnum}", RESERVED: ";/?:@&=+$,\\[\\]",
+            DOMLABEL: domlabel, TOPLABEL: toplabel, HOSTNAME: hostname, IPV4ADDR: ipv4,
+            IPV6ADDR: ipv6, IPV6REF: ipv6ref, HOST: "(?:#{hostname}|#{ipv4}|#{ipv6ref})" }
+        end
+      end
+
       # A Regexp that matches an absolute URI (of one of schemes when given).
       # Looser than CRuby's (any printable ASCII after the scheme's colon).
       def make_regexp(schemes = nil)
@@ -153,4 +183,100 @@ module URI
   RFC2396_PARSER = RFC2396_Parser.new unless const_defined?(:RFC2396_PARSER)
   DEFAULT_PARSER = RFC2396_PARSER unless const_defined?(:DEFAULT_PARSER)
   Parser = RFC2396_Parser unless const_defined?(:Parser)
+end
+
+# What CRuby's URI has around the VM's: its errors, the setters of a
+# URI::Generic's parts (WEBrick sets them), and Kernel#URI.
+module URI
+  class Error < StandardError; end unless const_defined?(:Error)
+  class InvalidURIError < Error; end unless const_defined?(:InvalidURIError)
+
+  class Generic
+    unless method_defined?(:scheme=)
+      def scheme=(v)
+        @scheme = v&.downcase
+      end
+
+      def host=(v)
+        @host = v
+      end
+
+      def port=(v)
+        @port = v&.to_i
+      end
+
+      def path=(v)
+        @path = v.to_s
+      end
+
+      def query=(v)
+        @query = v
+      end
+
+      def fragment=(v)
+        @fragment = v
+      end
+    end
+
+    # merge(ref): ref resolved against self as RFC 3986 5.2 says (an
+    # absolute ref as it is, a path ref with its dot segments taken out)
+    unless method_defined?(:merge)
+      def merge(ref)
+        r = ref.is_a?(URI::Generic) ? ref : URI.parse(ref.to_s)
+        return URI.parse(r.to_s) if r.absolute?
+
+        host = r.host || @host
+        port = r.host ? r.port : @port
+        if r.host
+          path = r.path
+          query = r.query
+        elsif r.path.to_s.empty?
+          path = @path
+          query = r.query || @query
+        else
+          path = if r.path.start_with?("/") then r.path
+                 elsif host && @path.to_s.empty? then "/#{r.path}"
+                 else @path.to_s.sub(%r{[^/]*\z}, "") + r.path
+                 end
+          query = r.query
+        end
+        out = String.new
+        out << "#{@scheme}:" if @scheme
+        if host
+          out << "//#{host}"
+          out << ":#{port}" if port && port != default_port
+        end
+        out << Generic.__remove_dot_segments(path.to_s)
+        out << "?#{query}" if query
+        out << "##{r.fragment}" if r.fragment
+        URI.parse(out)
+      end
+      alias + merge
+    end
+
+    def self.__remove_dot_segments(path)
+      out = []
+      segs = path.split("/", -1)
+      segs.each_with_index do |s, i|
+        last = i == segs.size - 1
+        if s == "."
+          out << "" if last
+        elsif s == ".."
+          out.pop if out.size > 1
+          out << "" if last
+        else
+          out << s
+        end
+      end
+      out.join("/")
+    end
+  end
+end
+
+module Kernel
+  # URI(str): str parsed, or a URI as it is
+  unless private_method_defined?(:URI) || method_defined?(:URI)
+    def URI(uri) = uri.is_a?(URI::Generic) ? uri : URI.parse(uri.to_s)
+    private :URI
+  end
 end
