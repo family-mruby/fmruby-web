@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>config.ru in the browser</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: flex; gap: 8px; align-items: center; padding: 4px 8px; background: #234; color: #fff; font-size: 13px; }
+  #state { flex: 1; }
+  #state.error { color: #f99; }
+  #frame { flex: 1; border: 0; width: 100%; }
+</style></head>
+<body>
+<div id="bar">
+  <b>config.ru in the browser</b>
+  <span id="state">starting</span>
+  <a id="open" href="#" target="_blank" style="color:#9cf" hidden>open in a tab</a>
+</div>
+<iframe id="frame" hidden></iframe>
+<script type="module">
+// A Rack app (its config.ru, read by rack's own Rack::Builder in the VM)
+// answering the requests of the page in the iframe: every request under
+// app/ goes through the Service Worker to the VM (web/ruby/lib/fmrb_web/rack_app.rb).
+// Built by web/rack_site.rb; every URL is relative, so the site may sit under any path.
+import { FmrbWebHost } from "./fmrb-web/host.js";
+const $ = (id) => document.getElementById(id);
+const state = (t, err) => { $("state").textContent = t; $("state").className = err ? "error" : ""; };
+const site = await (await fetch("fmrb-site.json")).json();
+const host = new FmrbWebHost({
+  prefixes: site.prefixes, bundles: site.bundles, key: site.name, boot: site.boot,
+  onLog: (t, e) => (e ? console.warn : console.log)("vm: " + t),
+  onState: (t) => state(t),
+});
+window.fmrbWebHost = host;
+host.watchFrame($("frame"));
+window.fmrbWebReady = (async () => {
+  const t0 = performance.now();
+  try { await host.start(); } catch (e) { state("the VM did not start: " + String(e.message || e).split("\n")[0], true); throw e; }
+  window.fmrbWebBootMs = performance.now() - t0;
+  state("ready (" + Math.round(window.fmrbWebBootMs) + " ms): " + site.name);
+  const url = host.iframeUrl("app/");
+  $("frame").hidden = false;
+  $("frame").src = url;
+  $("open").href = url;
+  $("open").hidden = false;
+  return host;
+})();
+</script>
+</body></html>

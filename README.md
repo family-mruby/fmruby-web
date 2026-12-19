@@ -38,7 +38,7 @@ studio (`/studio/` of the same site): do not open both at once.
 | `lib/upstream/patch/` | our diffs on PicoRuby, applied by `rake setup` |
 | `lib/gems/` | our gems: `picoruby-cruby-compat`, `picoruby-zlib`, `picoruby-prism-ast`, `picoruby-png-filter` |
 | `build_config/` | the host mruby and picoruby.wasm, with the same gems |
-| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the development build's play and entry pages |
+| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the development build's play and entry pages; `gems.json` pins the upstream gems a site carries (rack ...), `gems.rb` fetches them, `rack_site.rb` and `rack/` make a Rack app's site |
 | `test/` | the gems on CRuby and on mruby, the editor's checks on mruby, the sites in headless Chromium |
 | `doc/` | the plan and the reports of each step (Japanese) |
 
@@ -55,7 +55,8 @@ cd fmruby-web
 rake setup                        # the PicoRuby submodules and our diffs
 source /path/to/emsdk/emsdk_env.sh
 rake build                        # build/host (mruby) and build/wasm (picoruby.wasm)
-rake test                         # the gems on CRuby and mruby, the editor's checks on mruby
+rake test                         # the gems on CRuby and mruby, the editor's checks on mruby,
+                                  # test/rack's config.ru examples on CRuby's rack and on mruby
 ```
 
 The editor in the browser:
@@ -77,6 +78,19 @@ rake pages                        # build/pages: the above, the entry page and t
                                   # is marked as a development build (FMRB_WEB_DEV=0: not)
 rake serve:pages                  # build/pages on http://localhost:8793/fmruby-web/
 ```
+
+A Rack app (its `config.ru`, read by the real rack in the VM) in the browser:
+
+```
+rake rack:serve APP=test/rack/form    # http://localhost:8794/ (PORT=); rake rack:site builds only
+```
+
+rack and erb are not in this repository: they are fetched from rubygems.org
+at the versions and sha256 pinned in `web/gems.json` (into `build/gems/`).
+Without the network, a copy of the `.gem` in `build/gems/cache/`, in a
+directory named by `FMRB_GEM_CACHE`, or in CRuby's own gem cache is used
+(`FMRB_GEM_OFFLINE=1` never goes to the network); a copy whose sha256 differs
+stops the build.
 
 Browser tests: `CHROME=<a Chromium or its headless shell> STUDIO_DIST=<a studio> rake test:browser`.
 

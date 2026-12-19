@@ -16,8 +16,12 @@ require "json"
 module FmrbWeb
   IO_DIR = "/fmrb/io"
 
-  # What a request looks like to the app (the CRuby servers' fields).
-  Request = Struct.new(:method, :path, :query, :headers, :body, keyword_init: true)
+  # What a request looks like to the app (the CRuby servers' fields). Given
+  # when the Service Worker sent them (nil otherwise): raw_path (the path as
+  # in the URL, %XX kept), query_string, base (the URL's path in front of
+  # raw_path) and scheme, for a Rack env (lib/fmrb_web/rack_app.rb).
+  Request = Struct.new(:method, :path, :query, :headers, :body, :raw_path, :query_string, :base, :scheme,
+                       keyword_init: true)
 
   # Raised by exit and abort, so a program run here (Open3) ends without
   # ending the VM.
@@ -136,7 +140,9 @@ module FmrbWeb
       meta = JSON.parse(read_bytes("#{base}.req.json"))
       body = File.exist?("#{base}.req.body") ? read_bytes("#{base}.req.body") : +""
       req = Request.new(method: meta["method"].to_s.upcase, path: meta["path"].to_s, query: meta["query"] || {},
-                        headers: meta["headers"] || {}, body: body.force_encoding("UTF-8"))
+                        headers: meta["headers"] || {}, body: body.force_encoding("UTF-8"),
+                        raw_path: meta["raw_path"], query_string: meta["query_string"], base: meta["base"],
+                        scheme: meta["scheme"])
       raise "no app (FmrbWeb.app is not set)" unless app
 
       r = app.call(req)

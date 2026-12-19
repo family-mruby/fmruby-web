@@ -6,7 +6,8 @@
 //   {t: "boot", seq, bundles: [url..], run: "ruby"}   the VM made, bundles unpacked, Ruby run
 //   {t: "mount", seq, root, files: [[rel, Uint8Array]..]}  a folder's files put under root
 //   {t: "run", seq, code}                             Ruby run (its error back)
-//   {t: "call", seq, req: {method, path, query, headers, body}}
+//   {t: "call", seq, req: {method, path, query, headers, body, raw}}
+//       raw (from the Service Worker, may be absent): {path, query, base, scheme}
 //       -> {status, headers, body, changes: [[rel, Uint8Array | null]..], ms, heap}
 //          changes: the files under the mounted root written or removed by it
 // Messages out besides: {t: "log", text, error}.
@@ -201,8 +202,10 @@ async function call(req) {
   const id = nextId++;
   const base = `${IO}/${id}`;
   const t0 = performance.now();
+  const raw = req.raw || {};
   writeFile(base + ".req.json", new TextEncoder().encode(JSON.stringify({
     method: req.method, path: req.path, query: req.query || {}, headers: req.headers || {},
+    raw_path: raw.path, query_string: raw.query, base: raw.base, scheme: raw.scheme,
   })));
   if (req.body && req.body.length) writeFile(base + ".req.body", req.body);
   startTask(`FmrbWeb.serve(${id})`);

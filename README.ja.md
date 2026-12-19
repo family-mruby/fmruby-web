@@ -32,7 +32,7 @@ CRuby の prism gem と同じ名前の Prism の構文木) を足してある。
 | `lib/upstream/patch/` | PicoRuby への差分。`rake setup` が当てる |
 | `lib/gems/` | 自前の gem: `picoruby-cruby-compat`・`picoruby-zlib`・`picoruby-prism-ast`・`picoruby-png-filter` |
 | `build_config/` | ホストの mruby と picoruby.wasm。gem の組み合わせは同じ |
-| `web/` | 環境: `vm-worker.js` (Worker の VM)・`sw.js` (Service Worker)・`host.js` (ページの側、PC のフォルダ)・`ruby/` (VM の側)。`site.rb` がアプリのサイトを作り、`serve.rb` が配り、`helper.rb` が PC でページの外の物を受け持つ。`licenses.rb` が picoruby.wasm のライセンスを集め、`play.rb` と `pages/` が開発版の遊ぶページと入口を作る |
+| `web/` | 環境: `vm-worker.js` (Worker の VM)・`sw.js` (Service Worker)・`host.js` (ページの側、PC のフォルダ)・`ruby/` (VM の側)。`site.rb` がアプリのサイトを作り、`serve.rb` が配り、`helper.rb` が PC でページの外の物を受け持つ。`licenses.rb` が picoruby.wasm のライセンスを集め、`play.rb` と `pages/` が開発版の遊ぶページと入口を作る。`gems.json` がサイトに入れる上流の gem (rack など) の版を固定し、`gems.rb` が取ってくる。`rack_site.rb` と `rack/` が Rack のアプリのサイトを作る |
 | `test/` | gem (CRuby と mruby)、エディタの試験 (mruby)、サイト (headless Chromium) |
 | `doc/` | 計画と各段の報告 |
 
@@ -48,7 +48,8 @@ cd fmruby-web
 rake setup                        # PicoRuby の submodule と差分
 source /path/to/emsdk/emsdk_env.sh
 rake build                        # build/host (mruby) と build/wasm (picoruby.wasm)
-rake test                         # gem を CRuby と mruby で、エディタの試験を mruby で
+rake test                         # gem を CRuby と mruby で、エディタの試験を mruby で、
+                                  # test/rack の config.ru の見本を CRuby の rack と mruby で
 ```
 
 ブラウザのエディタ:
@@ -69,6 +70,17 @@ rake pages                        # build/pages: 上に入口とライセンス�
                                   # (studio には開発版の印が付く。FMRB_WEB_DEV=0 なら付けない)
 rake serve:pages                  # build/pages を http://localhost:8793/fmruby-web/ で
 ```
+
+Rack のアプリ (その `config.ru` を VM の中の本物の rack が読む) をブラウザで:
+
+```
+rake rack:serve APP=test/rack/form    # http://localhost:8794/ (PORT=)。rake rack:site は作るだけ
+```
+
+rack と erb はこのリポジトリに入っていない。`web/gems.json` に固定した版と sha256 で rubygems.org から
+取ってくる (`build/gems/` へ)。ネットに出られないときは、`build/gems/cache/`・`FMRB_GEM_CACHE` で
+示したディレクトリ・CRuby の gem の置き場にある `.gem` の写しを使う (`FMRB_GEM_OFFLINE=1` ならネットに出ない)。
+sha256 が合わない写しはビルドを止める。
 
 ブラウザの試験: `CHROME=<Chromium か headless shell> STUDIO_DIST=<studio> rake test:browser`。
 

@@ -7,6 +7,11 @@
 // one holding that VM answers. Nothing is kept here between requests (a
 // Service Worker may be stopped at any time), and the VM is never here.
 //
+// Besides the decoded path and the query as a map, the request carries raw:
+// the path as in the URL (%XX kept), the query string, the part of the URL's
+// path in front of the path (the site's top) and the scheme, for what needs
+// them as they came (a Rack env: web/ruby/lib/fmrb_web/rack_app.rb).
+//
 // Its scope is the site's top (host.js registers it so), which may be under
 // any path. A prefix is matched as it is ("/api/x", what the app's page asks
 // its fetch for) and under the top ("<top>api/x", a window the page opened,
@@ -22,13 +27,20 @@ function tokenOf(url) {
   try { return new URL(url).searchParams.get("vm"); } catch (e) { return null; }
 }
 
+// The VM's token: of the window that asked, else of the page that linked
+// here, else of the URL itself (a frame opened on a prefix, ?vm=TOKEN: its
+// own navigation has neither of the others). In the last case the URL's vm
+// is taken out of what the VM sees (own: true).
 async function findToken(ev) {
   if (ev.clientId) {
     const c = await self.clients.get(ev.clientId);
     const t = c && tokenOf(c.url);
-    if (t) return t;
+    if (t) return { token: t };
   }
-  return tokenOf(ev.request.referrer);
+  const r = tokenOf(ev.request.referrer);
+  if (r) return { token: r };
+  const u = tokenOf(ev.request.url);
+  return u ? { token: u, own: true } : null;
 }
 
 const TOP = new URL(self.registration.scope).pathname;
@@ -45,12 +57,15 @@ function appPath(url) {
 }
 
 async function relay(ev, path) {
-  const token = await findToken(ev);
-  if (!token) return new Response("no VM for this page (open it from the editor's page)", { status: 503 });
+  const found = await findToken(ev);
+  if (!found) return new Response("no VM for this page (open it from the editor's page)", { status: 503 });
+  const token = found.token;
   const req = ev.request;
   const url = new URL(req.url);
+  let rawQuery = url.search.slice(1);
+  if (found.own) rawQuery = rawQuery.split("&").filter((p) => !p.startsWith("vm=")).join("&");
   const query = {};
-  for (const [k, v] of url.searchParams) query[k] = v;
+  for (const [k, v] of new URLSearchParams(rawQuery)) query[k] = v;
   const headers = {};
   for (const [k, v] of req.headers) headers[k.toLowerCase()] = v;
   headers.host = url.host;
@@ -72,7 +87,9 @@ async function relay(ev, path) {
         if (d.mine) { end(d); return; }
         if (--left === 0 && !acked) end(null);
       };
-      w.postMessage({ t: "fmrb-web-fetch", token, req: { method: req.method, path: decodeURIComponent(path), query, headers, body } }, [ch.port2]);
+      w.postMessage({ t: "fmrb-web-fetch", token, req: { method: req.method, path: decodeURIComponent(path), query, headers, body,
+        raw: { path, query: rawQuery, base: url.pathname.slice(0, url.pathname.length - path.length),
+               scheme: url.protocol.replace(/:$/, "") } } }, [ch.port2]);
     }
   });
   if (!answer) return new Response("the page holding the VM did not answer (is it still open?)", { status: 503 });

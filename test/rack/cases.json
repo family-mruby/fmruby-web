@@ -1,0 +1,26 @@
+{
+  "comment": "The requests rake test:rack and test:rack_web send to each example (test/rack/APP/config.ru), the same on CRuby (rack's MockRequest), on the host mruby and in the browser's Worker (FmrbWeb::RackApp). query: the raw query string. compare: the response headers compared beside the status and the body.",
+  "compare": ["content-type", "content-length", "etag", "cache-control", "content-range", "location", "x-stamp"],
+  "cases": [
+    { "app": "form", "method": "GET", "path": "/" },
+    { "app": "form", "method": "POST", "path": "/", "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "body": "name=%E3%81%B2%E3%81%A8+%26+Ruby&tags%5B%5D=a&tags%5B%5D=b%2Fc&user%5Bcity%5D=Matsue" },
+    { "app": "form", "method": "POST", "path": "/", "headers": { "content-type": "multipart/form-data; boundary=XyZ" },
+      "body": "--XyZ\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\nあい\r\n--XyZ\r\nContent-Disposition: form-data; name=\"tags[]\"\r\n\r\nm\r\n--XyZ--\r\n" },
+    { "app": "form", "method": "GET", "path": "/search", "query": "q=%E6%A4%9C%E7%B4%A2&n[]=1&n[]=2&empty=" },
+    { "app": "form", "method": "GET", "path": "/nothing" },
+    { "app": "map_use", "method": "GET", "path": "/" },
+    { "app": "map_use", "method": "GET", "path": "/api" },
+    { "app": "map_use", "method": "GET", "path": "/api/v1/items", "query": "x=1" },
+    { "app": "map_use", "method": "GET", "path": "/apix" },
+    { "app": "map_use", "method": "POST", "path": "/api/v1", "headers": { "content-type": "application/x-www-form-urlencoded" },
+      "body": "_method=DELETE" },
+    { "app": "map_use", "method": "HEAD", "path": "/api" },
+    { "app": "static", "method": "GET", "path": "/" },
+    { "app": "static", "method": "GET", "path": "/css/site.css" },
+    { "app": "static", "method": "GET", "path": "/img/dot.png" },
+    { "app": "static", "method": "GET", "path": "/img/dot.png", "headers": { "range": "bytes=0-7" } },
+    { "app": "static", "method": "GET", "path": "/css/none.css" },
+    { "app": "static", "method": "GET", "path": "/other" }
+  ]
+}

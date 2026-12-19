@@ -5,7 +5,8 @@
 #   rake build    build/host (bin/picoruby, the host mruby) and
 #                 build/wasm (bin/picoruby.js + picoruby.wasm)
 #   rake test     our gems' tests on CRuby and on the host mruby, then the
-#                 RPG editor's checks on the host mruby (test/editor)
+#                 RPG editor's checks on the host mruby (test/editor), then
+#                 the Rack examples on both (test/rack)
 #   rake site     build/site/rpg_editor: the RPG editor in the browser (the
 #                 VM in a Worker, web/), static files only
 #   rake serve    the same, served on http://localhost:8791/ (PORT=) with the
@@ -163,7 +164,7 @@ namespace :test do
     sh RbConfig.ruby, File.join(ROOT, "test", "editor", "run.rb")
   end
 
-  desc "picoruby.wasm in headless Chromium: the DOM, Regexp, Struct, zlib, Prism; then test:editor_web, test:studio_web, test:newgame_web, test:helper_web and test:play_web (CHROME=browser binary)"
+  desc "picoruby.wasm in headless Chromium: the DOM, Regexp, Struct, zlib, Prism; then test:editor_web, test:studio_web, test:newgame_web, test:helper_web, test:play_web and test:rack_web (CHROME=browser binary)"
   task :browser do
     require "json"
     abort "test:browser: set CHROME to a Chromium (headless shell) binary" unless ENV["CHROME"]
@@ -196,6 +197,7 @@ namespace :test do
     Rake::Task["test:newgame_web"].invoke
     Rake::Task["test:helper_web"].invoke
     Rake::Task["test:play_web"].invoke
+    Rake::Task["test:rack_web"].invoke
   end
 end
 
@@ -735,8 +737,113 @@ namespace :test do
   end
 end
 
-desc "Run the tests (gems on both VMs and the Prism tree, the editor on mruby)"
-task test: %w[test:gems test:editor]
+# ---- Rack: a config.ru in the browser ----------------------------------------
+#
+# rack (and erb, which it requires) come from rubygems.org at the versions
+# pinned in web/gems.json (web/gems.rb; build/gems/). A Rack app's site is
+# web/rack_site.rb's: the app's directory, rack, and the page web/rack/index.html.
+#
+#   rake rack:site APP=dir    build/site/rack/NAME (NAME: the directory's name)
+#   rake rack:serve APP=dir   the same on http://localhost:8794/ (PORT=)
+#   rake test:rack            test/rack's examples on CRuby (rack's MockRequest)
+#                             and the host mruby (FmrbWeb::RackApp): the same answers
+#   rake test:rack_web        the same three ways, the third in the browser's Worker (CHROME=)
+RACK_CASES = File.join(ROOT, "test", "rack", "cases.json")
+RACK_GEMS = %w[rack erb].freeze
+
+def rack_gem_libs
+  require_relative "web/gems"
+  RACK_GEMS.map { |g| File.join(FmrbGems.dir(g), "lib") }
+rescue FmrbGems::Error => e
+  abort "rack: #{e.message}"
+end
+
+def rack_site(app_dir)
+  app_dir = File.expand_path(app_dir)
+  out = File.join(BUILD_DIR, "site", "rack", File.basename(app_dir))
+  sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), app_dir, out
+  out
+end
+
+# test/rack/run.rb's lines on one VM (CRuby or the host mruby)
+def rack_answers(ruby, script_name)
+  out = IO.popen([ruby, File.join(ROOT, "test", "rack", "run.rb"), RACK_CASES, script_name, *rack_gem_libs], &:read)
+  abort "test:rack: #{ruby} failed:\n#{out}" unless $?.success?
+  out.lines.select { |l| l.start_with?("{") }.map { |l| JSON.parse(l) }
+end
+
+# Each place's answers against the first's: the lines that differ
+def rack_compare(named)
+  (first_name, first), *rest = named.to_a
+  bad = []
+  rest.each do |name, got|
+    bad << "#{name}: #{got.size} answers, #{first_name} #{first.size}" if got.size != first.size
+    first.each_with_index do |want, i|
+      next if got[i] == want
+
+      bad << "case #{i} (#{want['app']}): #{first_name} #{want.reject { |k, _| k == 'body' }.to_json} " \
+             "#{name} #{got[i].to_h.reject { |k, _| k == 'body' }.to_json}"
+    end
+  end
+  bad
+end
+
+namespace :rack do
+  desc "Build a Rack app's site into build/site/rack/NAME (APP= its directory, with config.ru)"
+  task :site do
+    abort "rack:site: APP= a directory with config.ru (test/rack/form ...)" unless ENV["APP"]
+    rack_site(ENV["APP"])
+  end
+
+  desc "A Rack app's site on http://localhost:8794/ (APP=, PORT=)"
+  task :serve do
+    abort "rack:serve: APP= a directory with config.ru (test/rack/form ...)" unless ENV["APP"]
+    out = rack_site(ENV["APP"])
+    sh RbConfig.ruby, File.join(ROOT, "web", "serve.rb"), out, ENV["PORT"] || "8794", "/"
+  end
+end
+
+namespace :test do
+  desc "test/rack's config.ru examples on CRuby's rack and the host mruby: the same answers"
+  task :rack do
+    require "json"
+    named = { "CRuby" => rack_answers(RbConfig.ruby, "/%s/app"), "mruby" => rack_answers(HOST_RUBY, "/%s/app") }
+    bad = rack_compare(named)
+    bad.each { |m| puts "test:rack: #{m}" }
+    abort "test:rack: #{bad.size} wrong" unless bad.empty?
+    puts "test:rack: ok (#{named['CRuby'].size} requests, the same status, headers and bytes on CRuby and mruby)"
+  end
+
+  desc "test/rack's examples on CRuby, the host mruby and the browser's Worker: the same answers (CHROME=)"
+  task :rack_web do
+    require "json"
+    abort "test:rack_web: set CHROME to a Chromium (headless shell) binary" unless ENV["CHROME"]
+    work = File.join(ROOT, "tmp", "rack_web")
+    pub = File.join(work, "pub")
+    rm_rf work
+    mkdir_p pub
+    apps = JSON.parse(File.read(RACK_CASES))["cases"].map { |c| c["app"] }.uniq
+    apps.each { |a| sh RbConfig.ruby, File.join(ROOT, "web", "rack_site.rb"), File.join(ROOT, "test", "rack", a), File.join(pub, a) }
+    out = IO.popen(["node", File.join(ROOT, "test", "browser", "rack.mjs"), pub, RACK_CASES], &:read)
+    res = out.lines.find { |l| l.start_with?("RESULT ") } or abort "test:rack_web: no result\n#{out}"
+    r = JSON.parse(res.delete_prefix("RESULT "))
+    web = out.lines.select { |l| l.start_with?("{") }.map { |l| JSON.parse(l) }
+    named = { "CRuby" => rack_answers(RbConfig.ruby, "/%s/app"), "mruby" => rack_answers(HOST_RUBY, "/%s/app"), "browser" => web }
+    bad = rack_compare(named)
+    puts "test:rack_web: #{r['browser']}; the VM ready in #{r['boot'].map { |k, v| "#{k} #{v} ms" }.join(', ')}"
+    r["page"].each { |k, v| puts "  #{k}: #{v.to_json}" }
+    pg = r["page"]
+    bad << "the form's page: #{pg['form'].to_json}" unless pg["form"]["title"] == "Form"
+    bad << "the form sent from its page: #{pg['form_sent'].inspect}" unless pg["form_sent"].to_s.include?("name: \u3042 Ruby")
+    bad << "the static page: #{pg['static'].to_json}" unless pg["static"]["css"].to_i.positive? && pg["static"]["img"] == 2
+    bad.each { |m| puts "test:rack_web: #{m}" }
+    abort "test:rack_web: #{bad.size} wrong" unless bad.empty?
+    puts "test:rack_web: ok (#{web.size} requests, the same status, headers and bytes on CRuby, mruby and in the browser)"
+  end
+end
+
+desc "Run the tests (gems on both VMs and the Prism tree, the editor on mruby, the Rack examples on both VMs)"
+task test: %w[test:gems test:editor test:rack]
 
 desc "Remove build/"
 task :clean do
