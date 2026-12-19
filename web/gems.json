@@ -1,0 +1,17 @@
+{
+  "comment": "Upstream gems a site may carry (web/gems.rb fetches them from rubygems.org; their sources are never in this repository). Each is pinned to one version and the sha256 of its .gem; a .gem that does not match stops the build. licenses: what the gem declares, checked against web/gems.rb ALLOWED; license_files: copied into the site's licenses/.",
+  "gems": {
+    "rack": {
+      "version": "3.2.9",
+      "sha256": "8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc",
+      "licenses": ["MIT"],
+      "license_files": ["MIT-LICENSE"]
+    },
+    "erb": {
+      "version": "6.1.0",
+      "sha256": "23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b",
+      "licenses": ["Ruby", "BSD-2-Clause"],
+      "license_files": ["LICENSE.txt", "COPYING", "BSDL"]
+    }
+  }
+}
