@@ -255,8 +255,16 @@ RPG エディタより広く、Ruby を書く人に「ブラウザの中で Ruby
 - **できないこと** (ページと README に書く): 要求は 1 つずつ (VM が 1 本。長く待つ要求は、ほかを止める)、
   少しずつ返す応答 (チャンク・SSE) は全部できてから返す、ネットワークのサーバではない (そのタブの中だけ)、
   PC のブラウザだけ (遊ぶページと同じ)
-- 上流の rack・webrick の gem は取り込まない (CRuby 向けで、PicoRuby で動かない所が多い)。互換の層は自前で書き、
-  lib/ (環境の部品) に置く。名前・引数・返す値は上流に合わせる
+- **有名なアプリがそのまま動くことを看板にする** (2026-12-19、ユーザ)。上流の rack・webrick のソースを PicoRuby で動かす
+  方向に寄せ、足りない所は VM の側 (picoruby-cruby-compat など) を CRuby に寄せて埋める。
+  先に **R0 (見込みの調査)**: 本物の rack・webrick・un.rb (`ruby -run -e httpd .`)・Sinatra (Mustermann・Tilt・
+  rack-protection 込み)・Cuba・Roda を VM で読み込み、最小のアプリを動かして、足りない物の一覧と埋める手間の見積もりを出す。
+  結果を見て、看板にするものと「本物を動かすか、互換の層を自前で書くか」をユーザが決める。R1 以降はその後に書き直す
+- **ブラウザと端末で段を分ける** (2026-12-19、ユーザ「マイコンでも動くのは難しくなりそう」): 本物の rack・Sinatra は
+  ESP32 には重い (コードの大きさ・RAM・正規表現)。ブラウザと CRuby では本物の gem を動かし、端末 (R5) は
+  Rack の取り決め (SPEC: `call(env)` と `[status, headers, body]`、run・use・map) だけの小さな層にする。
+  端末の売りは「Rack の取り決めどおりに書いた小さな config.ru は、ブラウザ・CRuby・端末の 3 か所で動く」に絞る。
+  R0 で本物の rack を PicoRuby で読んだときのメモリも測り、端末に載るかの目安にする
 - **Family mruby との連携** (ユーザが 3 つとも選んだ、2026-12-19):
   - R4 Studio と組む: 開発版のサイトは公式の studio と保存域が同じ (/home)。Wiki・TODO の中身を studio の /home に置き、
     Family mruby のアプリ (デスクトップの小さな TODO 表示など) からも読めるようにする。config.ru の遊び場から、
