@@ -285,3 +285,7 @@ RPG エディタより広く、Ruby を書く人に「ブラウザの中で Ruby
 - **配り方**: アプリは `config.ru` と `public/` (静的な HTML・CSS・JS・画像) の 1 つのまとまりにし、同じまとまりをブラウザにも
   端末にも配る。端末は自分のページを自分で配る (https の公開ページから家の LAN の http の機械へはブラウザが止めるため)。
   静的なファイルは端末の flash を使うので、対象は Modern。HTML は Ruby で組み立てて、ファイルを小さく保つ
+- **R0 の結果と決定** (2026-12-19、report/r0.md): 本物の rack 3.2.9・Sinatra 4.2.2・WEBrick 1.9.2・un.rb httpd が、上流のソースを
+  変えずに PicoRuby で応答まで動いた (足りない物は Ruby の写しで約 30 か所)。ブラウザと CRuby では本物の gem を動かす。
+  埋め草は picoruby-cruby-compat に入れる。ユーザ決定: **URI は VM の URI に足りない名前を足す** (CRuby の uri は読まない、+1.28 MB のため)、
+  **Encoding は今の写しのまま** (VM の C は触らない。CRuby との違いが出たら写しを足す)
