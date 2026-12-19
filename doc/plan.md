@@ -257,3 +257,12 @@ RPG エディタより広く、Ruby を書く人に「ブラウザの中で Ruby
   PC のブラウザだけ (遊ぶページと同じ)
 - 上流の rack・webrick の gem は取り込まない (CRuby 向けで、PicoRuby で動かない所が多い)。互換の層は自前で書き、
   lib/ (環境の部品) に置く。名前・引数・返す値は上流に合わせる
+- **Family mruby との連携** (ユーザが 3 つとも選んだ、2026-12-19):
+  - R4 Studio と組む: 開発版のサイトは公式の studio と保存域が同じ (/home)。Wiki・TODO の中身を studio の /home に置き、
+    Family mruby のアプリ (デスクトップの小さな TODO 表示など) からも読めるようにする。config.ru の遊び場から、
+    Family mruby のアプリを送って studio で起動する (遊ぶページと同じ受け口 ?receive)
+  - R5 端末でも動く: Modern の端末 (Tab5・P4-Nano・CoreP4X) には TCPServer (picoruby-socket) が入っている。その上に
+    小さな HTTP サーバと同じ Rack の層を載せ、同じ config.ru を家の LAN の本物の Web サーバとして動かす。
+    「ブラウザ・CRuby・組み込みの機械で、同じ Ruby の Web アプリが動く」。Rack の層は 1 つのソースを fmruby-web と
+    fmruby-core の両方で使う (写しを作らない置き方を R1 で考えておく)。実機の確認はユーザが戻ってから (2026-12-21 夜以降)。
+    fmruby-core 側の計画は、着手のときに fmruby-core の doc/ に別に書く
