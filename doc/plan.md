@@ -274,3 +274,7 @@ RPG エディタより広く、Ruby を書く人に「ブラウザの中で Ruby
     「ブラウザ・CRuby・組み込みの機械で、同じ Ruby の Web アプリが動く」。Rack の層は 1 つのソースを fmruby-web と
     fmruby-core の両方で使う (写しを作らない置き方を R1 で考えておく)。実機の確認はユーザが戻ってから (2026-12-21 夜以降)。
     fmruby-core 側の計画は、着手のときに fmruby-core の doc/ に別に書く
+- **看板** (2026-12-19、ユーザ): 「**小さな Ruby (PicoRuby) で、ブラウザと組み込みの機械の両方に同じ Web アプリが載る**」。
+  ruby.wasm には Rails をブラウザで動かす先例 (wasmify-rails・wasm_rails。Service Worker が要求を Rack に渡す、
+  fmruby-web と同じ形) があるので、「有名なアプリが動く」は証拠の 1 つとして並べるに留める。R0 で ruby.wasm と
+  読み込む大きさ・起動までの時間・メモリを比べる。R4 (Studio) と R5 (端末) の重みを上げる
