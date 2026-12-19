@@ -13,7 +13,10 @@
    - 小物: Rack::Request (params・GET・POST、application/x-www-form-urlencoded と JSON の本体)・Rack::Response・
      Rack::Utils (escape・unescape・parse_query・build_query)・Rack::Lint 相当の確かめ (試験用で足りる)・
      Rack::Static (サイトの中のファイル)・Rack::ContentLength・Rack::CommonLogger 相当の 1 行ログ
-2. 置き場は環境の部品 (lib/、または web/ruby/lib/)。今のエディタ (FmrbWeb.app) は今のまま動くこと
+2. 置き場は環境の部品 (lib/、または web/ruby/lib/)。今のエディタ (FmrbWeb.app) は今のまま動くこと。
+   Rack の層 (Builder・Request・Response・Utils・ミドルウェア) はブラウザに依らない部分と、擬似サーバにつなぐ部分を分ける。
+   後で Family mruby の端末 (TCPServer の上の小さな HTTP サーバ) でも同じソースを使う (plan.md の R5)。写しを作らずに
+   fmruby-core から使える置き方の案を報告に書く (実装は R5)
 3. 試験: 同じ config.ru (見本を 2〜3 本、test/ の下) を、CRuby の本物の rack (+ 手元の rackup か Rack::MockRequest) と、
    この VM の両方に同じ要求を投げ、応答 (status・headers の要る所・body) が同じことを比べる。CRuby 側に rack の gem が
    無ければ入れ方を報告に書く (sudo は使わない、`gem install --user-install` まで)
