@@ -13,16 +13,16 @@ CRuby の prism gem と同じ名前の Prism の構文木) を足してある。
 
 [English](README.md)
 
-## 試し版
+## 開発版
 
-開発中の試し版: https://family-mruby.github.io/fmruby-web/
+開発版: https://family-mruby.github.io/fmruby-web/
 
 - **遊ぶ**: エディタで作った RPG を、ブラウザ版の Family mruby (studio) に送って起動する。どのブラウザでも
 - **RPG エディタ**: PC のフォルダのゲームを開いて直し、ブラウザで試す。Chromium のデスクトップ版 (Chrome・Edge) だけ
   (File System Access API を使うため)
 - **studio**: Family mruby のブラウザ版の開発版
 
-試し版の studio は、同じサイトの公式の studio (`/studio/`) と同じ保存域を使う。両方を同時に開かない。
+開発版の studio は、同じサイトの公式の studio (`/studio/`) と同じ保存域を使う。両方を同時に開かない。
 
 ## 構成
 
@@ -32,7 +32,7 @@ CRuby の prism gem と同じ名前の Prism の構文木) を足してある。
 | `lib/upstream/patch/` | PicoRuby への差分。`rake setup` が当てる |
 | `lib/gems/` | 自前の gem: `picoruby-cruby-compat`・`picoruby-zlib`・`picoruby-prism-ast`・`picoruby-png-filter` |
 | `build_config/` | ホストの mruby と picoruby.wasm。gem の組み合わせは同じ |
-| `web/` | 環境: `vm-worker.js` (Worker の VM)・`sw.js` (Service Worker)・`host.js` (ページの側、PC のフォルダ)・`ruby/` (VM の側)。`site.rb` がアプリのサイトを作り、`serve.rb` が配り、`helper.rb` が PC でページの外の物を受け持つ。`licenses.rb` が picoruby.wasm のライセンスを集め、`play.rb` と `pages/` が試し版の遊ぶページと入口を作る |
+| `web/` | 環境: `vm-worker.js` (Worker の VM)・`sw.js` (Service Worker)・`host.js` (ページの側、PC のフォルダ)・`ruby/` (VM の側)。`site.rb` がアプリのサイトを作り、`serve.rb` が配り、`helper.rb` が PC でページの外の物を受け持つ。`licenses.rb` が picoruby.wasm のライセンスを集め、`play.rb` と `pages/` が開発版の遊ぶページと入口を作る |
 | `test/` | gem (CRuby と mruby)、エディタの試験 (mruby)、サイト (headless Chromium) |
 | `doc/` | 計画と各段の報告 |
 

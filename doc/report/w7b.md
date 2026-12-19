@@ -1,4 +1,4 @@
-# W7b の報告: 受け口のマージ、開発版の印、試し版の木
+# W7b の報告: 受け口のマージ、開発版の印、開発版の木
 
 指示書 (instruction_w7b.md) の 5 つと、途中で足された「fmruby-web の追跡ファイルから、この PC に固有の値を消す」を行った。
 止まる条件には当たっていない (マージに衝突は無く、開発版の印はブラウザ版以外の表示を変えずに済んだ)。push はしていない。
@@ -50,7 +50,7 @@ GitHub のリポジトリも作っていない。所要 約 2 時間。
 core_web.wasm の About の「Copyright (C) 2026 <作者名>」(製品の表示、前からあるもの) と、core_web.data の NSF
 (flash/usr/share/sounds/nsf、git に入っている物。指示どおり残した) の 2 か所。
 
-## 4. 試し版の木 (gh-pages)
+## 4. 開発版の木 (gh-pages)
 
 fmruby-core develop 2fe0cc87 で `rake clean && rake setup && rake wasm:mruby` (lib/gems の const.c と sig を変えたので
 clean から)、fmruby-web で `FMRB_CORE_DIR=<fmruby-core の checkout> EDITOR_DIR=<family-mruby-apps の作業木 (dev/rpg-editor)>
@@ -122,7 +122,7 @@ fmruby-web main (push していない):
 
 ## 残り
 
-- fmruby-core の wasm/build は試し版 (印あり・FMRB_RELEASE=1) のままになっている。次に印なしで `rake wasm:web`・
+- fmruby-core の wasm/build は開発版 (印あり・FMRB_RELEASE=1) のままになっている。次に印なしで `rake wasm:web`・
   `wasm:dist` を流せば作り直される (構成のたびに印を渡すので、残らない)。公開の `wasm:site` も同じ
 - `rake clean` を流したので、sim は build:linux で作り直し済み。ESP32・ネイティブ版の libmruby は次のビルドで作り直しになる。
   ESP32 のビルドは試していない (const.c は sim と同じヘッダしか使わない)

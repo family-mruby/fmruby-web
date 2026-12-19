@@ -1,13 +1,13 @@
 # W7a の指示書: 公開できる形に整え、遊ぶページと Pages に置く道具を作る
 
-> 計画: plan.md の「試しの公開」
+> 計画: plan.md の「開発版の公開」
 
 ## やること
 
 1. **公開できる形に整える** (fmruby-web)
    - LICENSE (MIT、著作者は fmruby-core の LICENSE や README と揃える。実在の個人名を新しく書き足さない。fmruby-core と
      family-mruby-apps の書き方を見て合わせる)
-   - README.md: 何か (PicoRuby で、ブラウザだけで完結する環境)、構成、ビルドの仕方 (`rake setup` など)、試し版の URL
+   - README.md: 何か (PicoRuby で、ブラウザだけで完結する環境)、構成、ビルドの仕方 (`rake setup` など)、開発版の URL
      (`https://family-mruby.github.io/fmruby-web/`)。英語の README.md と日本語の README.ja.md (公開リポジトリのコメントは
      ASCII だけ、日本語は README.ja.md だけ、の決まり)
    - 手元のパスを一般的な書き方に: Rakefile の既定 (`EDITOR_DIR = "<family-mruby-apps の作業木 (dev/rpg-editor)>"` など) は環境変数で渡す形か、
@@ -21,7 +21,7 @@
    JS か、PicoRuby で)。ゲームのファイルは <family-mruby-apps の作業木 (dev/rpg-editor)> (dev/rpg-editor) の apps/rd_engine・star_well・rpg_demo から
    publish:build のときに写す (ストアの app_files と同じ範囲: art/・scenario/src/・doc/・tools/ は除く。.app.toml を読んで
    決める)。Chromium 以外 (Firefox・Safari) でも動く作りにする (File System Access を使わない)
-3. **入口のページ** (`index.html`): 試し版であること、遊ぶ・エディタ・studio への入口、公式の studio と保存域を共有すること
+3. **入口のページ** (`index.html`): 開発版であること、遊ぶ・エディタ・studio への入口、公式の studio と保存域を共有すること
    (両方を同時に開かない)、エディタは Chromium のデスクトップ版だけ、ソース (このリポジトリ) への案内。短く
 4. **Pages に置く道具**: `rake pages` (仮): publish:build の出力 + 入口 + 遊ぶページ + licenses を 1 つの木にし、gh-pages
    ブランチ (orphan、履歴は 1 コミットずつ置き換えてよい) に入れる。GZIP は付けない。**push はしない** (W7b で親がする)

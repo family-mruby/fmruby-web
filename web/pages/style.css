@@ -1,4 +1,4 @@
-/* The entry page and the play page of the trial site */
+/* The entry page and the play page of the development build site */
 :root { color-scheme: light dark; --fg: #222; --bg: #fafaf7; --muted: #666; --accent: #2b5ea7; --box: #fff; --line: #ddd; --warn: #fff4d6; }
 @media (prefers-color-scheme: dark) {
   :root { --fg: #e8e8e8; --bg: #1b1c1f; --muted: #aaa; --accent: #8db4f0; --box: #26282c; --line: #3a3c40; --warn: #3a3420; }

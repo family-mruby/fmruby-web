@@ -1,6 +1,6 @@
 # PicoRuby で、ブラウザだけで完結する環境
 
-> 状態: 進行中 | 更新: 2026-12-17 | W0〜W7 済。試し版を https://family-mruby.github.io/fmruby-web/ に公開 (遊ぶページ・エディタ・開発版の studio)。残りは本物のブラウザでの目視 (Firefox・Safari・音・ポップアップ) と、リリースでストアに載せること
+> 状態: 進行中 | 更新: 2026-12-17 | W0〜W7 済。開発版を https://family-mruby.github.io/fmruby-web/ に公開 (遊ぶページ・エディタ・開発版の studio)。残りは本物のブラウザでの目視 (Firefox・Safari・音・ポップアップ) と、リリースでストアに載せること
 
 ## 目的
 
@@ -211,25 +211,25 @@ W3c (canvas の拡張)・W4 (Funicular への書き直し) は 2026-12-16 に段
 
 - ローカル版もブラウザ版と同じ物 (picoruby.wasm) にする。手元でしかできない機能は手伝い役 (W6)
 
-## 試しの公開 (2026-12-17、ユーザ)
+## 開発版の公開 (2026-12-17、ユーザ)
 
 - リリースを待たずに、RPG を遊べてエディタも試せる場所を GitHub に置く
 - 置き場: fmruby-web を family-mruby の公開リポジトリにし、その Pages (`family-mruby.github.io/fmruby-web/`) に studio と
   エディタを置く。LICENSE は MIT
-- 知らせ方: URL を知っている人だけ (サイトの入口には載せない)。ページに「開発中の試し版」と書く
+- 知らせ方: URL を知っている人だけ (サイトの入口には載せない)。ページに「開発版」と書く
 - 公式の studio (/studio/) と同じ origin なので保存域 (/home・入れたアプリ・設定) を共有する。共有してよい。入口に書く
 - 遊ぶだけの人には「遊ぶ」ページ: 押すと studio に rd_engine と star_well (か rpg_demo) を送って起動する (エディタの
   StudioTry と同じ仕組み)。Chromium 以外でも遊べる
-- 受け口 (fmruby-core feature/web-receive) は develop にマージする。試し版の studio は develop から作る
-- 試し版の studio は、版の番号 (3.5.3) は変えずに、ページと版の表示に「開発版 (develop のコミット)」の印を付ける
+- 受け口 (fmruby-core feature/web-receive) は develop にマージする。開発版の studio は develop から作る
+- 開発版の studio は、版の番号 (3.5.3) は変えずに、ページと版の表示に「開発版 (develop のコミット)」の印を付ける
 - 段: W7a (fmruby-web を公開できる形に整え、遊ぶページ・入口・Pages に置く道具) → W7b (core の受け口のマージと開発版の印、
   studio を作って Pages に置く)
 
 ## W7 で決まったこと (2026-12-17、report/w7a.md・w7b.md)
 
 - 公開は family-mruby/fmruby-web (MIT)。main は 1 コミットから始めた (それまでの履歴は手元のパスを含むので公開しない)
-- 試し版の木は `rake pages` で gh-pages に 1 コミットで入れる。公開物は手元の木と全ファイルが同じバイト (165 件) で確かめた
-- 試し版の studio は fmruby-core develop から `FMRB_WEB_DEV=1` で作り、題と About に「開発版 (develop のコミット)」を出す。版の番号は変えない
+- 開発版の木は `rake pages` で gh-pages に 1 コミットで入れる。公開物は手元の木と全ファイルが同じバイト (165 件) で確かめた
+- 開発版の studio は fmruby-core develop から `FMRB_WEB_DEV=1` で作り、題と About に「開発版 (develop のコミット)」を出す。版の番号は変えない
 - wasm からビルドした PC のパスを除いた (`-ffile-prefix-map`、mrbc を相対パスで呼ぶ)。ネイティブ版 (.deb) は未対応
 
 ## 未確定事項

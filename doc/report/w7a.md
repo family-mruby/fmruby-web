@@ -9,7 +9,7 @@ gh-pages ブランチは手元にだけある。所要 約 1 時間半。
 - **LICENSE**: MIT、`Copyright (c) 2026 Family mruby` (family-mruby-apps の LICENSE と同じ書き方。個人名は書いていない)。
   fmruby-core の LICENSE は GPL v3 で、著作者の行が無いため、書き方は family-mruby-apps に合わせた
 - **README.md (英語)・README.ja.md (日本語)**: 何か (PicoRuby で、ブラウザだけで完結する環境、最初の実物は RPG エディタ)、
-  試し版の URL (`https://family-mruby.github.io/fmruby-web/`) と 3 つの入口、公式の studio と保存域を共有すること、
+  開発版の URL (`https://family-mruby.github.io/fmruby-web/`) と 3 つの入口、公式の studio と保存域を共有すること、
   構成の表、ビルドの仕方 (`rake setup`・`rake build`・`rake test`・`rake site`・`rake serve`・`rake publish:build`・
   `rake pages`・`rake serve:pages`)、ライセンス
 - **手元のパス**: `EDITOR_DIR` の既定を `<family-mruby-apps の作業木 (dev/rpg-editor)>` から「この checkout の隣の `family-mruby-apps`」に変えた
@@ -61,7 +61,7 @@ gh-pages ブランチは手元にだけある。所要 約 1 時間半。
 
 ## 入口のページ (`index.html`)
 
-`web/pages/index.html` (と style.css・lang.js)。開発中の試し版であること、遊ぶ・RPG エディタ (Chromium のデスクトップ版
+`web/pages/index.html` (と style.css・lang.js)。開発版であること、遊ぶ・RPG エディタ (Chromium のデスクトップ版
 だけ)・studio (開発版) の 3 つの入口、公式の studio (`../studio/`) と保存域 (/home・入れたアプリ・設定) を共有すること・
 両方を同時に開かないこと、ソース (github.com/family-mruby/fmruby-web、MIT) とライセンスへの案内。`noindex` を付けた
 (URL を知っている人だけの方針)

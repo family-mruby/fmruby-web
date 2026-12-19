@@ -18,7 +18,7 @@ is. It is part of [Family mruby](https://github.com/family-mruby/family-mruby).
 
 ## Trial
 
-A trial of work in progress: https://family-mruby.github.io/fmruby-web/
+A development build: https://family-mruby.github.io/fmruby-web/
 
 - **Play**: an RPG made with the editor, sent to the browser build of Family
   mruby (the studio) and started there. Any browser.
@@ -27,7 +27,7 @@ A trial of work in progress: https://family-mruby.github.io/fmruby-web/
   System Access API.
 - **studio**: a development build of the browser build of Family mruby.
 
-The trial's studio keeps its files in the same storage as the official
+The development build's studio keeps its files in the same storage as the official
 studio (`/studio/` of the same site): do not open both at once.
 
 ## Layout
@@ -38,7 +38,7 @@ studio (`/studio/` of the same site): do not open both at once.
 | `lib/upstream/patch/` | our diffs on PicoRuby, applied by `rake setup` |
 | `lib/gems/` | our gems: `picoruby-cruby-compat`, `picoruby-zlib`, `picoruby-prism-ast`, `picoruby-png-filter` |
 | `build_config/` | the host mruby and picoruby.wasm, with the same gems |
-| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the trial's play and entry pages |
+| `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the development build's play and entry pages |
 | `test/` | the gems on CRuby and on mruby, the editor's checks on mruby, the sites in headless Chromium |
 | `doc/` | the plan and the reports of each step (Japanese) |
 
