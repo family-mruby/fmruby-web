@@ -8,7 +8,9 @@
 # (build/wasm/mrbgems/active_gems.txt) and of the VM itself. For each source
 # the nearest directory above it with a licence file (LICENSE*, COPYING*,
 # COPYRIGHT*) is the one that covers it; up to this checkout, whose own
-# LICENSE covers lib/gems. Then what the compiler adds that no source names:
+# LICENSE covers lib/gems; picoruby-cruby-compat, which the build takes from
+# fmruby-core (FMRB_CORE_DIR=, by default beside this checkout), carries its
+# own. Then what the compiler adds that no source names:
 # Emscripten's runtime (picoruby.js) and its libc and compiler-rt, zlib from
 # Emscripten's ports (-sUSE_ZLIB=1), and SQLite's blessing (the amalgamation
 # carries no licence file; it is in the public domain). Sources the build
@@ -24,6 +26,9 @@ module FmrbLicenses
   ROOT = File.expand_path("..", __dir__)
   BUILD = File.join(ROOT, "build", "wasm")
   NAMES = /\A(LICEN[CS]E|COPYING|COPYRIGHT)(\.(md|txt|TXT))?\z/
+  # The gems compiled from outside this checkout, each with its licence file
+  CORE = File.expand_path(ENV["FMRB_CORE_DIR"] || File.join(ROOT, "..", "fmruby-core"))
+  OUTSIDE = [File.join(CORE, "lib", "gems", "picoruby-cruby-compat")].freeze
 
   module_function
 
@@ -59,7 +64,9 @@ module FmrbLicenses
     srcs.each do |src|
       # the build's own output (gem_init.c, generated tables) is made from
       # the sources counted here
-      next unless src.start_with?("#{ROOT}/") && !src.start_with?("#{ROOT}/build/")
+      top = OUTSIDE.find { |o| src.start_with?("#{o}/") }
+      top ||= ROOT if src.start_with?("#{ROOT}/") && !src.start_with?("#{ROOT}/build/")
+      next unless top
 
       dir = File.dirname(src)
       loop do
@@ -68,7 +75,7 @@ module FmrbLicenses
           files.each { |f| found[File.join(dir, f)] << File.dirname(src) }
           break
         end
-        break if dir == ROOT
+        break if dir == top
 
         dir = File.dirname(dir)
       end
@@ -84,7 +91,9 @@ module FmrbLicenses
   def rel(path)
     return "fmruby-web" if path == ROOT
 
-    path.start_with?("#{ROOT}/") ? path.delete_prefix("#{ROOT}/") : path
+    return path.delete_prefix("#{ROOT}/") if path.start_with?("#{ROOT}/")
+    # not the PC's own path: fmruby-core's, from its top
+    path.start_with?("#{CORE}/") ? "fmruby-core/#{path.delete_prefix("#{CORE}/")}" : path
   end
 
   def gather(out)

@@ -36,7 +36,7 @@ CRuby の prism gem と同じ名前の Prism の構文木) を足してある。
 |---|---|
 | `picoruby/` | PicoRuby (submodule。`rake setup` がこのビルドで読む部分だけ取る) |
 | `lib/upstream/patch/` | PicoRuby への差分。`rake setup` が当てる |
-| `lib/gems/` | 自前の gem: `picoruby-cruby-compat`・`picoruby-zlib`・`picoruby-prism-ast`・`picoruby-png-filter` |
+| `lib/gems/` | 自前の gem: `picoruby-zlib`・`picoruby-prism-ast`・`picoruby-png-filter` |
 | `build_config/` | ホストの mruby と picoruby.wasm。gem の組み合わせは同じ |
 | `web/` | 環境: `vm-worker.js` (Worker の VM)・`sw.js` (Service Worker)・`host.js` (ページの側、PC のフォルダ)・`ruby/` (VM の側)。`site.rb` がアプリのサイトを作り、`serve.rb` が配り、`helper.rb` が PC でページの外の物を受け持つ。`licenses.rb` が picoruby.wasm のライセンスを集め、`play.rb` と `pages/` が開発版の遊ぶページと入口を作る。`gems.json` がサイトに入れる上流の gem (rack など) の版を固定し、`gems.rb` が取ってくる。`rack_site.rb` と `rack/` が Rack のアプリのサイトを作り、`demos.rb` と `demos/` が開発版の見本を作る (`demos/apps/` がアプリ、`demos/pages/` がそのページ) |
 | `test/` | gem (CRuby と mruby)、エディタの試験 (mruby)、サイト (headless Chromium) |
@@ -46,7 +46,9 @@ CRuby の prism gem と同じ名前の Prism の構文木) を足してある。
 
 要るもの: Ruby 3.x と rake、git、wasm のビルドに [Emscripten](https://emscripten.org/) (emsdk)、ブラウザの試験に
 Node.js と Chromium、エディタには family-mruby-apps の checkout (`EDITOR_DIR=`、既定はこの checkout の隣の
-`family-mruby-apps`)。
+`family-mruby-apps`)。VM を CRuby に寄せる gem `picoruby-cruby-compat` は fmruby-core の `lib/gems` の物
+(端末の VM も使う) なので、[fmruby-core](https://github.com/family-mruby/fmruby-core) の checkout をこの checkout の隣に
+置く (`FMRB_CORE_DIR=` で別の場所)。
 
 ```
 git clone https://github.com/family-mruby/fmruby-web.git

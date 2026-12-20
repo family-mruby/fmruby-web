@@ -46,7 +46,7 @@ studio (`/studio/` of the same site): do not open both at once.
 |---|---|
 | `picoruby/` | PicoRuby (a submodule; `rake setup` takes the parts this build reads) |
 | `lib/upstream/patch/` | our diffs on PicoRuby, applied by `rake setup` |
-| `lib/gems/` | our gems: `picoruby-cruby-compat`, `picoruby-zlib`, `picoruby-prism-ast`, `picoruby-png-filter` |
+| `lib/gems/` | our gems: `picoruby-zlib`, `picoruby-prism-ast`, `picoruby-png-filter` |
 | `build_config/` | the host mruby and picoruby.wasm, with the same gems |
 | `web/` | the environment: `vm-worker.js` (the VM in a Worker), `sw.js` (the Service Worker), `host.js` (the page's side, the PC's folder), `ruby/` (the VM's side); `site.rb` builds an app's site, `serve.rb` serves one, `helper.rb` does what lies outside the page on your PC, `licenses.rb` gathers the licences of picoruby.wasm, `play.rb` and `pages/` make the development build's play and entry pages; `gems.json` pins the upstream gems a site carries (rack ...), `gems.rb` fetches them, `rack_site.rb` and `rack/` make a Rack app's site, `demos.rb` and `demos/` the demos of the development build (`demos/apps/`: the apps, `demos/pages/`: their pages) |
 | `test/` | the gems on CRuby and on mruby, the editor's checks on mruby, the sites in headless Chromium |
@@ -57,7 +57,11 @@ studio (`/studio/` of the same site): do not open both at once.
 Needs Ruby 3.x with rake, git, [Emscripten](https://emscripten.org/) (emsdk)
 for the wasm build, Node.js and a Chromium for the browser tests, and a
 checkout of family-mruby-apps for the editor (`EDITOR_DIR=`, by default
-`family-mruby-apps` beside this checkout).
+`family-mruby-apps` beside this checkout). The VM's gem that brings it
+closer to CRuby, `picoruby-cruby-compat`, is fmruby-core's (its `lib/gems`;
+the boards' VM has it too): a checkout of
+[fmruby-core](https://github.com/family-mruby/fmruby-core) beside this one
+(`FMRB_CORE_DIR=` names another).
 
 ```
 git clone https://github.com/family-mruby/fmruby-web.git
