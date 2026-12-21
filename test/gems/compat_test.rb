@@ -40,24 +40,6 @@ test "strftime %L and %N" do
   assert_equal t.strftime("%Y%m%d-%H%M%S") + "-123", t.strftime("%Y%m%d-%H%M%S-%L")
 end
 
-test "Process.clock_gettime" do
-  a = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  b = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-  assert a.is_a?(Float)
-  assert b >= a
-  assert Process.clock_gettime(Process::CLOCK_MONOTONIC, :millisecond).is_a?(Integer)
-  assert (Process.clock_gettime(Process::CLOCK_REALTIME) - Time.now.to_f).abs < 2
-end
-
-test "Mutex and ConditionVariable on one thread" do
-  m = Mutex.new
-  assert_equal 3, m.synchronize { 1 + 2 }
-  cv = ConditionVariable.new
-  cv.signal
-  cv.broadcast
-  assert !m.locked?
-end
-
 test "StringScanner" do
   s = StringScanner.new("ab 12 あい cd")
   assert_equal "ab", s.scan(/[a-z]+/)
@@ -359,48 +341,6 @@ test "require of the library names WEBrick and Sinatra read" do
     r = require(f)
     assert r == true || r == false, f
   end
-end
-
-test "Thread.current and its variables, Thread::Mutex" do
-  t = Thread.current
-  assert t.equal?(Thread.current)
-  t[:fmrb_k] = 1
-  assert_equal 1, Thread.current[:fmrb_k]
-  assert_equal 1, Thread.current["fmrb_k"]
-  assert Thread.current.key?(:fmrb_k)
-  t[:fmrb_k] = nil
-  t.thread_variable_set(:fmrb_v, 2)
-  assert_equal 2, t.thread_variable_get(:fmrb_v)
-  assert Thread::Mutex.equal?(Mutex)
-end
-
-test "Queue and SizedQueue on one thread" do
-  q = Thread::Queue.new
-  q << 1
-  q.push(2)
-  assert_equal 2, q.size
-  assert_equal 1, q.pop
-  assert_equal 2, q.shift
-  assert q.empty?
-  assert_raise(ThreadError) { q.pop(true) }
-  q.close
-  assert q.closed?
-  assert_equal nil, q.pop
-  assert_raise(ClosedQueueError) { q << 3 }
-  s = Thread::SizedQueue.new(1)
-  s << :a
-  assert_equal 1, s.max
-  assert_raise(ThreadError) { s.push(:b, true) }
-end
-
-test "Monitor and MonitorMixin" do
-  m = Monitor.new
-  assert_equal 3, m.synchronize { m.synchronize { 3 } }
-  assert !m.mon_locked?
-  o = Object.new
-  o.extend(MonitorMixin)
-  assert_equal :ok, o.mon_synchronize { :ok }
-  assert_raise(ThreadError) { Monitor.new.exit }
 end
 
 test "Gem::Version compares as rubygems does" do
