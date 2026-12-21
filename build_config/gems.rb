@@ -3,8 +3,8 @@
 # lib/gems. Both build configs call fmruby_web_gems(conf).
 FMRUBY_WEB_ROOT = File.expand_path("..", __dir__)
 # picoruby-cruby-compat lives in fmruby-core's lib/gems (the boards' VM has it
-# too): FMRB_CORE_DIR= the fmruby-core checkout, by default the one beside
-# this one.
+# too), and brings picoruby-fmrb-thread-io from beside it there:
+# FMRB_CORE_DIR= the fmruby-core checkout, by default the one beside this one.
 FMRB_CORE_DIR = File.expand_path(ENV["FMRB_CORE_DIR"] || File.join(FMRUBY_WEB_ROOT, "..", "fmruby-core"))
 CRUBY_COMPAT_DIR = File.join(FMRB_CORE_DIR, "lib", "gems", "picoruby-cruby-compat")
 

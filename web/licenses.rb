@@ -8,12 +8,13 @@
 # (build/wasm/mrbgems/active_gems.txt) and of the VM itself. For each source
 # the nearest directory above it with a licence file (LICENSE*, COPYING*,
 # COPYRIGHT*) is the one that covers it; up to this checkout, whose own
-# LICENSE covers lib/gems; picoruby-cruby-compat, which the build takes from
-# fmruby-core (FMRB_CORE_DIR=, by default beside this checkout), carries its
-# own. Then what the compiler adds that no source names:
-# Emscripten's runtime (picoruby.js) and its libc and compiler-rt, zlib from
-# Emscripten's ports (-sUSE_ZLIB=1), and SQLite's blessing (the amalgamation
-# carries no licence file; it is in the public domain). Sources the build
+# LICENSE covers lib/gems; picoruby-cruby-compat and picoruby-fmrb-thread-io
+# (its dependency), which the build takes from fmruby-core (FMRB_CORE_DIR=, by
+# default beside this checkout), carry their own. Then what the compiler
+# adds that no source names: Emscripten's runtime (picoruby.js) and its libc
+# and compiler-rt, zlib from Emscripten's ports (-sUSE_ZLIB=1), and SQLite's
+# blessing (the amalgamation carries no licence file; it is in the public
+# domain). Sources the build
 # generates under build/ are left out (they are made from those counted).
 # mruby's own LEGAL
 # (the gems and their licences, made by the build) is copied too.
@@ -28,7 +29,7 @@ module FmrbLicenses
   NAMES = /\A(LICEN[CS]E|COPYING|COPYRIGHT)(\.(md|txt|TXT))?\z/
   # The gems compiled from outside this checkout, each with its licence file
   CORE = File.expand_path(ENV["FMRB_CORE_DIR"] || File.join(ROOT, "..", "fmruby-core"))
-  OUTSIDE = [File.join(CORE, "lib", "gems", "picoruby-cruby-compat")].freeze
+  OUTSIDE = %w[picoruby-cruby-compat picoruby-fmrb-thread-io].map { |g| File.join(CORE, "lib", "gems", g) }.freeze
 
   module_function
 
