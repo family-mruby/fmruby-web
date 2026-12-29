@@ -156,7 +156,7 @@ try {
     else out.prestore = r.json.items.map((i) => `${i.state} ${i.label}: ${String(i.detail).split("\n")[0]}`);
   }
   // the version as git has it (what server.rb compares with)
-  out.version_item = out.prestore.find((s) => s.includes(" 版 "));
+  out.version_item = out.prestore.find((s) => / (版|バージョン) /.test(s));   // the old label too (wording:ok)
 
   // a new game beside the game: refused (the folder is the game)
   const ng = await api("POST", "/api/new_game", { id: "w6_new", title: "W6" });

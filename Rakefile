@@ -610,7 +610,7 @@ namespace :test do
     v = r["prestore"].first
     bad << "prestore version: #{v.inspect}" unless v && v["state"] != "note"
     bad << "too old: #{r['old'].inspect}" unless !r["old"]["ok"] && r["old"]["error"].to_s.include?("古いので試せません")
-    bad << "no mouth: #{r['none'].inspect}" if r["none"] && !(!r["none"]["ok"] && r["none"]["error"].to_s.include?("受け取る口が無い"))
+    bad << "no mouth: #{r['none'].inspect}" if r["none"] && !(!r["none"]["ok"] && r["none"]["error"].to_s.match?(/受け取る(口|機能)が無い/))
     bad.each { |m| puts "test:studio_web: #{m}" }
     abort "test:studio_web: #{bad.size} wrong" unless bad.empty?
     puts "test:studio_web: ok"
