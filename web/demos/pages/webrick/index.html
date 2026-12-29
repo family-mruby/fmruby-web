@@ -12,14 +12,14 @@
 <body>
 <main class="wide">
   <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
-  <h1><span lang="ja">WEBrick の文書の例</span><span lang="en">WEBrick's documented examples</span></h1>
+  <h1><span lang="ja">WEBrick のドキュメントの例</span><span lang="en">WEBrick's documented examples</span></h1>
   <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
   <p>
-    <span lang="ja">webrick gem %webrick% の文書 (README.md・lib/webrick.rb・lib/webrick/httpservlet/abstract.rb) にあるコードを、1 文字も変えずに
+    <span lang="ja">webrick gem %webrick% のドキュメント (README.md・lib/webrick.rb・lib/webrick/httpservlet/abstract.rb) にあるコードを、変更せずに
       並べたプログラムです。どの部分をどこから取ったかは、プログラムの中の <code># --- from</code> の行に書いてあります。
       <code>~/public_html</code> は、このプログラムの横の public_html/ です (HOME をプログラムのフォルダにしています)。CRuby では:</span>
     <span lang="en">Programs made of the code in the documentation of the webrick gem %webrick% (README.md, lib/webrick.rb,
-      lib/webrick/httpservlet/abstract.rb), not one letter changed. The lines <code># --- from</code> in each program say where each part comes from.
+      lib/webrick/httpservlet/abstract.rb), unchanged. The lines <code># --- from</code> in each program say where each part comes from.
       <code>~/public_html</code> is public_html/ beside the programs (HOME is their folder). On CRuby:</span>
   </p>
   <pre class="cmd" id="cmd">cd webrick &amp;&amp; HOME=$PWD ruby servlet.rb      # http://localhost:8000/</pre>
@@ -37,7 +37,7 @@
   <details open><summary><span lang="ja">プログラム</span><span lang="en">The program</span></summary><pre id="source" class="log"></pre></details>
   <details><summary><span lang="ja">VM のログ (WEBrick のログ)</span><span lang="en">The VM's log (WEBrick's log)</span></summary><pre id="log" class="log"></pre></details>
   <p class="muted">
-    <span lang="ja">文書の次の例 (abstract.rb の Configurable) は入れていません。その文 (<code>%q{}</code> の後に別の文字列が続く) は CRuby 3.4 でも PicoRuby でも構文の誤りになるためです。</span>
+    <span lang="ja">ドキュメントの次の例 (abstract.rb の Configurable) は入れていません。そのコード (<code>%q{}</code> の後に別の文字列が続く) が CRuby 3.4 でも PicoRuby でも構文エラーになるためです。</span>
     <span lang="en">The documentation's next example (Configurable in abstract.rb) is left out: its text (a <code>%q{}</code> followed by another string) is a syntax error in CRuby 3.4 and in PicoRuby alike.</span>
   </p>
   <p class="muted"><span lang="ja">ソース: </span><span lang="en">Source: </span>

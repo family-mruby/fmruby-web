@@ -12,11 +12,11 @@
 <body>
 <main class="wide" style="max-width: 96rem">
   <a class="lang" href="#" onclick="return fmrbSwitchLang()"><span lang="ja">English</span><span lang="en">日本語</span></a>
-  <h1><span lang="ja">config.ru の遊び場</span><span lang="en">The config.ru playground</span></h1>
+  <h1><span lang="ja">config.ru のプレイグラウンド</span><span lang="en">The config.ru playground</span></h1>
   <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
   <p>
     <span lang="ja">左で config.ru (と public/ などのファイル) を書いて「動かす」(Ctrl+Enter) を押すと、右にそのアプリのページが出ます。
-      押すたびに新しい VM で読み直します。下のコマンドは手元の CRuby で同じものを動かすコマンドです (<code>rackup</code> か <code>ruby ...</code> に書き換えられます)。</span>
+      押すたびに新しい VM で読み直します。下のコマンドは、CRuby で同じものを動かすコマンドです (<code>rackup</code> か <code>ruby ...</code> に書き換えられます)。</span>
     <span lang="en">Write a config.ru (and files such as public/) on the left and press Run (Ctrl+Enter): the app's page appears on the right.
       Each run reads it again in a fresh VM. The command below is what runs the same on CRuby (<code>rackup</code> or <code>ruby ...</code>; you may change it).</span>
   </p>
@@ -46,7 +46,7 @@
       <div class="bar">
         <select id="method" aria-label="method"><option>GET</option><option>POST</option><option>HEAD</option><option>PUT</option><option>DELETE</option></select>
         <input id="path" class="command" value="/" aria-label="path" spellcheck="false">
-        <button id="send"><span lang="ja">要求を送る</span><span lang="en">Send a request</span></button>
+        <button id="send"><span lang="ja">リクエストを送る</span><span lang="en">Send a request</span></button>
       </div>
       <pre id="response" class="log response" aria-live="polite"></pre>
       <details><summary><span lang="ja">VM のログ</span><span lang="en">The VM's log</span></summary><pre id="log" class="log"></pre></details>

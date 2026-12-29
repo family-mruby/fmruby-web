@@ -15,10 +15,10 @@
   <h1><span lang="ja">TODO の JSON API と画面</span><span lang="en">A TODO JSON API and its page</span></h1>
   <p class="muted"><a href="../"><span lang="ja">見本の一覧へ</span><span lang="en">Back to the demos</span></a></p>
   <p>
-    <span lang="ja">素の Rack %rack% で書いた JSON の API (<code>GET</code>・<code>POST /api/todos</code>、<code>PATCH</code>・<code>DELETE /api/todos/:id</code>) と、
-      それを fetch で呼ぶ 1 枚のページです。一覧は <code>data/todos.json</code> に残り、このブラウザに保存されます。CRuby では:</span>
-    <span lang="en">A JSON API on plain Rack %rack% (<code>GET</code>, <code>POST /api/todos</code>, <code>PATCH</code>, <code>DELETE /api/todos/:id</code>)
-      and one page that calls it with fetch. The list is kept in <code>data/todos.json</code>, saved in this browser. On CRuby:</span>
+    <span lang="ja">Rack %rack% で書いた JSON の API (<code>GET</code>・<code>POST /api/todos</code>、<code>PATCH</code>・<code>DELETE /api/todos/:id</code>) と、
+      それを fetch で呼ぶページです。一覧は <code>data/todos.json</code> として、このブラウザに保存されます。CRuby では:</span>
+    <span lang="en">A JSON API written with Rack %rack% (<code>GET</code>, <code>POST /api/todos</code>, <code>PATCH</code>, <code>DELETE /api/todos/:id</code>)
+      and a page that calls it with fetch. The list is kept in <code>data/todos.json</code>, saved in this browser. On CRuby:</span>
   </p>
   <pre class="cmd">cd todo &amp;&amp; rackup        # http://localhost:9292/</pre>
   <div class="bar">

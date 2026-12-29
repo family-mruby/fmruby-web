@@ -142,7 +142,7 @@ export async function startDemo(name) {
   if (reset) {
     reset.onclick = async () => {
       if (!window.confirm(document.documentElement.getAttribute("data-lang") === "ja"
-        ? "このブラウザに残したものを消して、空から始めますか?" : "Remove what was kept in this browser and start empty?")) return;
+        ? "このブラウザに保存したデータを消して、最初から始めますか?" : "Remove what was kept in this browser and start empty?")) return;
       await saving;
       await forgetFiles(name);
       window.fmrbWebReady = boot().catch((e) => setState(firstLine(e), true));

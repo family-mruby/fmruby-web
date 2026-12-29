@@ -47,7 +47,7 @@ module FmrbDemos
     ["hello", "rackup", "Hello (a lambda)", "Hello (lambda 1 つ)"],
     ["use", "rackup", "use and map (middleware)", "use と map (ミドルウェア)"],
     ["static", "rackup", "public/ with Rack::Static", "public/ を Rack::Static で"],
-    ["sinatra", "ruby app.rb", "Sinatra in 4 lines", "Sinatra の 4 行"],
+    ["sinatra", "ruby app.rb", "Sinatra in 4 lines", "4 行の Sinatra"],
     ["httpd", "ruby -run -e httpd .", "ruby -run -e httpd .", "ruby -run -e httpd ."]
   ].freeze
 
