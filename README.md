@@ -1,41 +1,43 @@
 # fmruby-web
 
-An environment that runs Ruby apps in the browser alone, on PicoRuby.
+An environment that runs Ruby apps inside the browser, on PicoRuby.
 
 The VM is PicoRuby.wasm (the mruby VM), with gems that bring it closer to
 CRuby (Struct, Set, Regexp from mruby-regexp, strftime, zlib, and the Prism
 syntax tree under the names of CRuby's prism gem). An app's Ruby runs in a
 Web Worker behind a Service Worker, so the page's `fetch` reaches the app as
-requests do a server; the app's files stay in a folder of the user's PC.
-No server is needed: the site is static files.
+requests do a server; the app's files are kept in a folder of the user's PC.
+The site is static files and uses no server.
 
 The first app is the RPG editor of
 [family-mruby-apps](https://github.com/family-mruby/family-mruby-apps)
-(`tools/rpg_editor`): the same Ruby that runs on CRuby, with its page as it
-is. It is part of [Family mruby](https://github.com/family-mruby/family-mruby).
+(`tools/rpg_editor`), with the same Ruby source and page as on CRuby.
+fmruby-web is part of [Family mruby](https://github.com/family-mruby/family-mruby).
 
 [日本語](README.ja.md)
 
-## Trial
+## Development build
 
 A development build: https://family-mruby.github.io/fmruby-web/
 
 - **Play**: an RPG made with the editor, sent to the browser build of Family
-  mruby (the studio) and started there. Any browser.
+  mruby (the studio) and started there. It runs in PC browsers that have
+  BroadcastChannel.
 - **RPG editor**: open a game in a folder of your PC, edit it and try it in
-  the browser. Desktop Chromium (Chrome, Edge) only: it needs the File
-  System Access API.
+  the browser. It uses the File System Access API, so it needs desktop
+  Chromium (Chrome, Edge).
 - **studio**: a development build of the browser build of Family mruby.
-- **Ruby web apps** (`demos/`): the real rack, Sinatra and WEBrick running on
-  PicoRuby inside the tab: a config.ru playground, a small wiki (Sinatra), the
-  examples of WEBrick's documentation, a TODO JSON API and its page. Each is
-  the same files CRuby runs with `rackup` or `ruby app.rb`
-  (`web/demos/apps/`). What they cannot do: requests are answered one at a
-  time (one VM); a response sent bit by bit (chunked, SSE) arrives all at
-  once; it works inside that tab only (not a server on the network); no
-  sessions or cookies (a Service Worker's response cannot set them); an
-  absolute path starting with `/` to the app itself leaves the site; tried
-  in browsers on a PC only.
+- **Ruby web apps** (`demos/`): rack, Sinatra and WEBrick, their upstream
+  source unchanged, running on PicoRuby inside the tab: a config.ru
+  playground, a small wiki (Sinatra), the examples of WEBrick's
+  documentation, a TODO JSON API and its page. CRuby runs the same files with
+  `rackup` or `ruby app.rb` (`web/demos/apps/`). Limits:
+  - requests are answered one at a time (one VM)
+  - a response sent bit by bit (chunked, SSE) arrives when it is complete
+  - an app runs inside its tab; it is not a server on the network
+  - no sessions or cookies (a Service Worker's response cannot set them)
+  - an absolute path starting with `/` to the app itself leaves the site
+  - tested in browsers on a PC
 
 The development build's studio keeps its files in the same storage as the official
 studio (`/studio/` of the same site): do not open both at once.
@@ -95,7 +97,7 @@ rake pages                        # build/pages: the above, the demos (demos/), 
 rake serve:pages                  # build/pages on http://localhost:8793/fmruby-web/
 ```
 
-A Rack app (its `config.ru`, read by the real rack in the VM) in the browser:
+A Rack app (its `config.ru`, read by rack in the VM) in the browser:
 
 ```
 rake rack:serve APP=test/rack/form    # http://localhost:8794/ (PORT=); rake rack:site builds only
